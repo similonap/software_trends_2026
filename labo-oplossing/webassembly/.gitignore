@@ -1,0 +1,8 @@
+node_modules/
+
+# Gemaakt door npm run wat en npm run asc: die bouw je zelf.
+deel1-wat/*.wasm
+deel2-assemblyscript/build/
+
+# Rust-build van lezer.wasm (enkel voor de docent).
+deel3-wasi/bron/target/
