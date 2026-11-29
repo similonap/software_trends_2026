@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deel 2: wanneer is Wasm sneller?</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../stijl.css" />
+  </head>
+  <body>
+    <main>
+      <p class="kruimel"><a href="../">Labo WebAssembly</a></p>
+      <h1>Deel 2: wanneer is Wasm sneller?</h1>
+      <p id="melding" class="fout">
+        De module is (nog) niet geladen. Bouwde je ze met <code>npm run asc</code>? Kijk in de console (F12) voor de fout.
+      </p>
+
+      <h2>2.2 Drie soorten rekenwerk</h2>
+      <p>Dezelfde code in JavaScript en in WebAssembly, elk vijf keer; de tabel toont de mediaan. Duurt een paar seconden.</p>
+      <button id="rekenwerk-knop" disabled>Meet het rekenwerk</button>
+      <table id="rekenwerk-tabel">
+        <thead>
+          <tr>
+            <th>Functie</th>
+            <th>Soort rekenwerk</th>
+            <th>JavaScript</th>
+            <th>WebAssembly</th>
+            <th>Wasm is … zo snel</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>2.3 Oversteken: klinkers tellen in 500 000 woorden</h2>
+      <p>Elke variant draait vijf keer; de tabel toont de mediaan.</p>
+      <button id="klinkers-knop" disabled>Meet A, B en C</button>
+      <table id="klinkers-tabel">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Variant</th>
+            <th>Oversteken JS → Wasm</th>
+            <th>Mediaan</th>
+            <th>Klinkers</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="klinkers-controle"></p>
+    </main>
+    <script type="module" src="benchmark.js"></script>
+  </body>
+</html>
