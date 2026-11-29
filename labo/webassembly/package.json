@@ -1,0 +1,23 @@
+{
+  "name": "labo-webassembly",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Labo WebAssembly (Software Trends 2026-2027)",
+  "scripts": {
+    "start": "node server.mjs",
+    "controle": "node -e \"console.log('Node ' + process.version)\" && wat2wasm --version && asc --version",
+    "wat": "wat2wasm deel1-wat/optellen.wat -o deel1-wat/optellen.wasm",
+    "asc": "asc deel2-assemblyscript/assembly/rekenen.ts --outFile deel2-assemblyscript/build/rekenen.wasm --bindings esm --optimize",
+    "imports": "wasm-objdump -x -j Import deel3-wasi/lezer.wasm",
+    "wasi": "node deel3-wasi/start.mjs",
+    "gewoon": "node deel3-wasi/gewoon.mjs"
+  },
+  "devDependencies": {
+    "assemblyscript": "0.28.21",
+    "wabt": "1.0.39"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

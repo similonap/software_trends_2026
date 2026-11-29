@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deel 1: een module met de hand</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../stijl.css" />
+  </head>
+  <body>
+    <main>
+      <p class="kruimel"><a href="../">Labo WebAssembly</a></p>
+      <h1>Deel 1: een module met de hand</h1>
+      <p id="melding">De module wordt geladen…</p>
+
+      <table>
+        <tr>
+          <th>Bestand</th>
+          <td><code>optellen.wasm</code></td>
+        </tr>
+        <tr>
+          <th>Grootte</th>
+          <td id="grootte">–</td>
+        </tr>
+        <tr>
+          <th>Eerste 8 bytes (hex)</th>
+          <td><code id="bytes">–</code></td>
+        </tr>
+      </table>
+
+      <p>De rest van dit deel speelt zich af in DevTools (F12): de tabbladen <b>Console</b>, <b>Network</b> en <b>Sources</b>.</p>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
