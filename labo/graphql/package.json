@@ -1,0 +1,20 @@
+{
+  "name": "labo-graphql",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Labo GraphQL (Software Trends 2026-2027)",
+  "scripts": {
+    "start": "node --watch server/index.mjs",
+    "controle": "node server/controle.mjs"
+  },
+  "dependencies": {
+    "@graphql-yoga/render-graphiql": "6.1.1",
+    "dataloader": "2.2.3",
+    "graphql": "17.1.0",
+    "graphql-yoga": "6.1.1"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

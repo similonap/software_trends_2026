@@ -1,0 +1,86 @@
+"""
+Een gebruiker van het blogplatform.
+"""
+type Person {
+  id: ID!
+  name: String!
+  age: Int!
+  city: String!
+  bio: String!
+  avatarUrl: String!
+  "Datum waarop de persoon lid werd (JJJJ-MM-DD)."
+  joinedAt: String!
+
+  "De posts van deze persoon, van oud naar nieuw. Met `last` krijg je enkel de nieuwste."
+  posts(last: Int): [Post!]!
+
+  "Wie deze persoon volgt, in de volgorde waarin ze begonnen te volgen. Met `last` krijg je enkel de recentste volgers."
+  followers(last: Int): [Person!]!
+
+  """
+  Aanbevolen posts voor deze persoon. Komt van de aanbevelingsdienst.
+  In dit labo ligt die dienst altijd plat.
+  """
+  recommendations: [Post!]
+
+  """
+  Populariteitsscore van 0 tot 100. Komt ook van de aanbevelingsdienst,
+  die in dit labo altijd plat ligt.
+  """
+  popularity: Int!
+}
+
+"""
+Een blogpost.
+"""
+type Post {
+  id: ID!
+  title: String!
+  body: String!
+  "Publicatiedatum (JJJJ-MM-DD)."
+  publishedAt: String!
+  likes: Int!
+  author: Person!
+  comments: [Comment!]!
+}
+
+"""
+Een reactie onder een post.
+"""
+type Comment {
+  id: ID!
+  text: String!
+  author: Person!
+}
+
+"""
+Zoek een persoon op id of op naam. Precies één van de twee velden moet ingevuld zijn.
+"""
+input PersonLookup @oneOf {
+  id: ID
+  name: String
+}
+
+type Query {
+  "Eén persoon, op id of op naam. Geeft null als die persoon niet bestaat."
+  person(by: PersonLookup!): Person
+
+  "Alle personen. Met `last` krijg je enkel de laatste."
+  allPersons(last: Int): [Person!]!
+
+  "Alle posts, van oud naar nieuw. Met `last` krijg je enkel de nieuwste."
+  allPosts(last: Int): [Post!]!
+}
+
+type Mutation {
+  "Schrijf een nieuwe post. Na een herstart van de server is hij weer weg."
+  createPost(authorId: ID!, title: String!, body: String!): Post!
+
+  "Geef een post een like."
+  likePost(id: ID!): Post!
+}
+
+type Subscription {
+  "Een stroom met elke nieuwe post, zodra iemand hem schrijft met createPost."
+  newPost: Post!
+}

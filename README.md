@@ -16,6 +16,7 @@ Lesmateriaal voor het vak Software Trends (AP Hogeschool, Toegepaste Informatica
 |---|---|
 | [`labo/webframeworks/`](labo/webframeworks/README.md) | React Compiler, zoneless Angular en Next.js 16, met agentic coding |
 | [`labo/webassembly/`](labo/webassembly/README.md) | WebAssembly (60 min): een module met de hand, meten wanneer Wasm sneller is, en de WASI-sandbox |
+| [`labo/graphql/`](labo/graphql/README.md) | GraphQL (60 min): REST tegenover GraphQL meten, het schema als contract, en de server: N+1, DataLoader en een dieptelimiet |
 
 De voorbeeldoplossingen en modelantwoorden staan niet op `main`, maar op de branch `oplossingen`, in `labo-oplossing/`:
 

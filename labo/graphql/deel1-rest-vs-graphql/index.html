@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deel 1: REST versus GraphQL</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../stijl.css" />
+  </head>
+  <body>
+    <main class="breed">
+      <p class="kruimel"><a href="../">Labo GraphQL</a> › Deel 1</p>
+      <h1>Deel 1: het profielscherm van Mary</h1>
+      <p>
+        Hetzelfde scherm, op twee manieren geladen: met de REST-API en met de GraphQL-API.
+        De pagina meet elke request. De opdracht staat in <code>deel1-rest-vs-graphql/OPDRACHT.md</code>.
+      </p>
+
+      <fieldset>
+        <label><input type="checkbox" id="versie2" /> Versie 2: toon bij elke volger zijn nieuwste post</label>
+        <label><input type="checkbox" id="traag" /> Traag netwerk: de server wacht 300 ms voor hij antwoordt</label>
+      </fieldset>
+
+      <div class="kolommen">
+        <section id="rest">
+          <h2>REST</h2>
+          <button type="button">Laad met REST</button>
+          <div class="uitvoer"></div>
+        </section>
+        <section id="graphql">
+          <h2>GraphQL</h2>
+          <button type="button">Laad met GraphQL</button>
+          <div class="uitvoer"></div>
+        </section>
+      </div>
+
+      <table id="metingen" hidden>
+        <caption>Alle metingen</caption>
+        <thead>
+          <tr>
+            <th>API</th>
+            <th>Versie</th>
+            <th>Netwerk</th>
+            <th>Requests</th>
+            <th>Ontvangen bytes</th>
+            <th>Bytes die het scherm toont</th>
+            <th>Tijd</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </main>
+    <script type="module" src="pagina.js"></script>
+  </body>
+</html>
