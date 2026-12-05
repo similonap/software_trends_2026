@@ -7,7 +7,7 @@ Gebruik:
 Nodig: Python 3 en Google Chrome of Chromium (ander pad: zet de omgevingsvariabele CHROME).
 De lettertypes komen van Google Fonts, dus je hebt internet nodig.
 
-Presentaties met een bron/bouw.py (GraphQL, WebAssembly) worden eerst opnieuw gegenereerd.
+Presentaties met een bron/bouw.py (GraphQL, WebAssembly, reverse engineering) worden eerst opnieuw gegenereerd.
 """
 import json, math, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -20,6 +20,7 @@ DECKS = {
     'webframeworks': 'webframeworks-slides/ingesproken/slides',
     'webassembly': 'webassembly-slides/slides',
     'graphql': 'graphql-slides/slides',
+    'reverse-engineering': 'reverse-engineering-slides/slides',
     'supply-chain': 'supply-chain/slides/slides',
 }
 

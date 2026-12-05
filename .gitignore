@@ -24,7 +24,7 @@ __pycache__/
 *.pyc
 .venv/
 
-# --- Slides: uitvoer van bron/bouw.py (GraphQL en WebAssembly) ---
+# --- Slides: uitvoer van bron/bouw.py (GraphQL, WebAssembly en reverse engineering) ---
 # De bron staat in bron/inhoud_a.py en bron/inhoud_b.py.
 /graphql-slides/slides/
 /graphql-slides/sprekersnotities.md
@@ -32,6 +32,11 @@ __pycache__/
 /webassembly-slides/slides/
 /webassembly-slides/sprekersnotities.md
 /webassembly-slides/presentatie/kort.md
+/reverse-engineering-slides/slides/
+/reverse-engineering-slides/sprekersnotities.md
+/reverse-engineering-slides/presentatie/kort.md
+/reverse-engineering-slides/bron/voorbeelden/dotnet/bin/
+/reverse-engineering-slides/bron/voorbeelden/dotnet/obj/
 
 # --- Presentatie in één bestand: uitvoer van presentatie/maak.py ---
 /*-slides/presentatie/presentatie.html
