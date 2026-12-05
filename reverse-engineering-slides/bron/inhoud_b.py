@@ -1,709 +1,621 @@
-"""Slides deel B: verdediging, tooling, REA, AI-agents, wet en conclusie."""
+"""Slides deel B: bescherming, praktijk GTA VI, gereedschap, praktijk Adobe (vereenvoudigde versie)."""
 from helpers import *
 
 B = []
 
-# ------------ verdediging ------------
-B.append(divider('div-verdediging', 'Deel 5', 'Wat kan je ertegen doen?', 'Welke verdediging helpt waartegen?',
-"""We draaien de rollen om. Je bent nu de ontwikkelaar die wil vermijden dat iemand het programma terugleest. Wat kan je doen, wat kost het en waartegen helpt het?""",
-["Rollen omgedraaid: de ontwikkelaar verdedigt", "→ Eerst: tegen wie?"]))
+# ------------ deel 4: bescherming ------------
+B.append(divider('div-verdediging', 'Deel 4', 'Kan je je software beschermen?', 'Wat helpt, tegen wie, en waarom nooit volledig?',
+"""Deel vier. Als iedereen je programma kan teruglezen, wat kan je dan doen om het te beschermen? En waarom lukt dat nooit helemaal?""",
+["Wat helpt, tegen wie, en waarom nooit volledig?",
+ "→ Tegen wie?"]))
 
 B.append(slide('kb-dreiging', 'Eerst: tegen wie verdedig je?',
-    row(card('Nieuwsgierige', 'Opent je app met een gratis tool en heeft een uur tijd.', size=38),
-        card('Concurrent of cracker', 'Heeft dagen tijd, ervaring en goede tools.', size=38),
-        rood('Gemotiveerd team', 'Maanden tijd, geld, en tegenwoordig ook AI.', size=38), gap=32, align='stretch')
+    row(card('Nieuwsgierige', 'Opent je app met een gratis tool en heeft een **uur** tijd.', size=34),
+        card('Concurrent of cracker', 'Heeft **dagen** tijd, ervaring en goede tools.', size=34),
+        card('Gemotiveerd team', '**Maanden** tijd, geld, en tegenwoordig ook AI.', size=34), gap=32, align='stretch')
     + spacer()
-    + p('Het realistische doel: **kosten verhogen** en **tijd winnen**.', 46, ROOD)
-    + p('"Onmogelijk maken" is geen haalbaar doel (zie deel 6). Een verdediging zonder **threat model** is weggegooid geld.', 36)
+    + p('Het realistische doel: **kosten verhogen en tijd winnen**. "Onmogelijk maken" lukt niet.', 38)
+    + p('Een verdediging zonder **threat model** is weggegooid geld.', 38, ROOD)
     + spacer(),
-"""Voor je iets beveiligt, stel je de vraag: tegen wie? Een nieuwsgierige die je app met een gratis tool opent, hou je tegen met heel eenvoudige maatregelen. Een concurrent of cracker heeft dagen tijd en ervaring. Een gemotiveerd team, bijvoorbeeld een staat of een criminele groep, heeft maanden.
+"""Voor je iets beschermt, stel je één vraag: tegen wie? Dat noemen we een threat model.
 
-Dat heet een threat model, zoals je het ook kent uit de les over supply chain. Zonder threat model geef je geld uit aan bescherming die niemand tegenhoudt, of die niemand nodig heeft.
+Kijk naar de drie soorten aanvallers. Een nieuwsgierige gebruiker opent je app met een gratis tool en geeft het na een uur op. Een concurrent of een cracker heeft dagen tijd, ervaring en goede tools. En een gemotiveerd team heeft maanden, geld, en tegenwoordig ook AI.
 
-Het realistische doel is nooit: onmogelijk maken. Het is: de kost verhogen en tijd winnen. Een game die drie weken ongekraakt blijft na de lancering heeft zijn doel misschien al bereikt.""",
-["Threat model: nieuwsgierige, concurrent/cracker, gemotiveerd team",
+Tegen de eerste helpt bijna alles. Tegen de laatste helpt niets volledig. Het realistische doel is dus niet om reverse engineering onmogelijk te maken. Het doel is de kosten verhogen en tijd winnen.
+
+Hoeveel tijd, en wat die tijd waard is, zien we zo bij Denuvo. Onthoud intussen de rode zin: een verdediging zonder threat model is weggegooid geld.""",
+["Threat model: nieuwsgierige (uur), cracker (dagen), team (maanden + AI)",
  "Doel: kosten verhogen en tijd winnen, niet onmogelijk maken",
- "Examen: waarom een threat model vooraf nodig is",
- "→ Case: wat levert drie maanden bescherming op?"], kern=True))
+ "Examen: waarom eerst een threat model",
+ "→ Wat kan je doen?"], kern=True))
 
-B.append(slide('technieken-1', 'Technieken (1/2): hygiëne en verbergen',
-    tabel(['Techniek', 'Wat doet het?', 'Kost', 'Helpt tegen'],
-          [['Strippen', 'Symbolen en debuginfo weg', 'Bijna niets', 'Meelezen met namen'],
-           ['Minification, hernoemen', 'Namen vervangen (R8, terser)', 'Weinig', 'Snel begrip'],
-           ['Native compileren', 'Geen bytecode meer (NativeAOT, GraalVM)', 'Grotere builds, minder reflectie', 'Bytecode-decompilers'],
-           ['String encryption', 'Pas ontsleutelen bij gebruik', 'Wat snelheid', '`strings`, niet de debugger'],
-           ['Packing', 'Versleuteld, uitpakken bij start', 'Antivirus slaat aan', 'Static analysis'],
-           ['Anti-debug, anti-VM', 'Meekijken detecteren', 'Fragiel, stoort gebruikers', 'Dynamic analysis'],
-           ['Integrity check', 'Aanpassingen opmerken', 'Complexiteit', 'Patchen']], [22, 34, 24, 20], 30),
-"""De eerste groep technieken. Strippen en minificeren zijn goedkope hygiëne: doe het altijd. Bewaar de symbolen wel apart, want je hebt ze nodig om crashrapporten te lezen.
+B.append(slide('kb-technieken', 'Wat kan je doen?',
+    tabel(['Techniek', 'Wat doet het?', 'Helpt tegen', 'Prijs'],
+          [['**Strippen**, minificeren', 'Namen weghalen', 'Snel meelezen', 'Bijna niets: altijd doen'],
+           ['**Native compileren**', 'Geen bytecode meer leveren (bv. C# NativeAOT)', 'Bytecode-decompilers', 'Grotere bestanden'],
+           ['**Teksten versleutelen**', 'Pas ontsleutelen bij gebruik', 'Zoeken naar teksten', 'Niet tegen een debugger'],
+           ['**Obfuscation**', 'Code bewust onleesbaar maken, met hetzelfde gedrag', 'Begrijpen', 'Trager, moeilijker te debuggen'],
+           ['**Virtualisatie**', 'Code omzetten naar een **eigen geheime instructieset** met een eigen interpreter', 'Bijna alle tools', 'Veel trager (Denuvo)']], [22, 38, 20, 20], 29)
+    + p('Allemaal hetzelfde idee: het **gedrag blijft**, enkel het **lezen** wordt duurder.', 34, ROOD),
+"""Wat kan je dan doen? De tabel gaat van goedkoop naar duur.
 
-Native compileren haalt de bytecode weg. Een C#-programma met NativeAOT verhuist meteen een paar treden op de ladder. String encryption houdt het programma strings tegen, maar niet iemand met een debugger, want op het moment van gebruik is de tekst leesbaar.
+Strippen en minificeren haalt de namen weg. Dat kost bijna niets en hoort bij elke release.
 
-Een packer versleutelt het hele programma en pakt het uit bij de start. Omdat malware dat ook doet, slaat antivirus er vaak op aan. Anti-debugtechnieken detecteren dat iemand meekijkt, maar zijn fragiel en storen soms echte gebruikers. En integrity check merkt dat iemand de code aangepast heeft.""",
-["Strippen en minificeren: goedkope hygiëne, altijd doen (bewaar symbolen apart)",
- "NativeAOT/GraalVM: bytecode weg",
- "String encryption: helpt tegen strings, niet tegen debugger",
- "Packing en anti-debug: antivirus en echte gebruikers hebben er last van",
- "→ De zware technieken"]))
+Native compileren betekent: je levert geen bytecode met namen meer, maar machinecode. Voor C# kan dat met NativeAOT. Zo spring je op de ladder van niveau één naar niveau vier.
 
-B.append(slide('kb-obfuscatie', 'Technieken (2/2): obfuscation',
-    p('**Obfuscation** maakt code bewust moeilijk leesbaar, met **behoud van gedrag**.', 36)
-    + row(col(h3('Origineel', 34), code('''
-function korting(punten, ok) {
-  let korting = 0;
-  if (punten > 100) korting += 10;
-  if (ok) korting += 25;
-  return korting;
-}
-console.log(korting(150, true)); // 35''', 'js', 26),
-              ul(['**Opaque predicate**: vaste uitkomst, moeilijk te bewijzen',
-                  '**Substitution / MBA**: `a + b` wordt een lange formule',
-                  '**Virtualization**: code wordt een eigen, onbekende bytecode'], size=30)),
-          col(h3('Na control-flow flattening', 34), code('''
-function korting(punten, ok) {
-  let s = 3, korting = 0;
-  while (s !== 0) switch (s) {
-    case 3: s = punten > 100 ? 7 : 5; break;
-    case 7: korting += 10; s = 5; break;
-    case 5: s = ok ? 1 : 0; break;
-    case 1: korting += 25; s = 0; break;
-  }
-  return korting;
-}
-console.log(korting(150, true)); // 35''', 'js', 26)), gap=48)
-    + p('Zelfde gedrag, maar de **volgorde** zit nu verstopt in de state `s`.', 33, ROOD),
-"""Obfuscation is code bewust moeilijk leesbaar maken, terwijl ze exact hetzelfde doet. We vergelijken de twee programma's. Kopieer ze allebei naar Node of de console van je browser: ze drukken allebei 35 af.
+Teksten versleutelen: de code AP-2026 staat dan niet meer leesbaar in het bestand, maar wordt pas ontsleuteld op het moment dat het programma ze nodig heeft. Met een debugger zie je ze dan alsnog verschijnen. Dat zagen we in deel twee: wie het programma draait, heeft ook de sleutel.
 
-Links het origineel, in JavaScript. punten is een getal, ok is true als de code klopt. Je leest het van boven naar onder: nul, misschien plus 10, misschien plus 25, klaar. De volgorde van de regels is de volgorde van de uitvoering.
+Obfuscation maakt code bewust onleesbaar, met hetzelfde gedrag. De structuur wordt bijvoorbeeld door elkaar gehaald tot één grote lus die van stukje naar stukje springt.
 
-Rechts hetzelfde, maar flattened. let s is 3: s is de state, een getal dat zegt welk blok nu aan de beurt is. 3 is gewoon een willekeurig startnummer. while s niet nul: blijf draaien tot s nul wordt; nul betekent klaar. De switch kiest het blok dat bij s hoort.
+En het zwaarste middel is virtualisatie. Je code wordt omgezet naar een eigen, geheime instructieset, en er zit een interpreter mee in je programma die die instructies uitvoert. Een aanvaller moet dan eerst die geheime processor begrijpen. Dat is wat Denuvo doet. De prijs: alles wordt trager.
 
-Case 3 is de eerste if. Vraagteken-dubbelpunt is een verkorte if: is punten groter dan 100, dan wordt s 7, anders 5. Het blok doet zelf niets, het beslist enkel waar we daarna heen gaan. Case 7 telt er 10 bij en gaat altijd naar 5. Case 5 is de tweede if: klopt de code, dan naar 1, anders naar 0, het einde. Case 1 telt er 25 bij en stopt. break springt uit de switch, en de while begint opnieuw met de nieuwe s.
+Wat hebben ze allemaal gemeen? Het gedrag blijft, want het programma moet nog werken. Enkel het lezen wordt duurder.""",
+["Strippen/minificeren: altijd, bijna gratis",
+ "Native compileren: van niveau 1 naar 4",
+ "Teksten versleutelen: helpt niet tegen een debugger",
+ "Obfuscation: onleesbaar, zelfde gedrag",
+ "Virtualisatie: eigen geheime instructieset (Denuvo), traag",
+ "Examen: obfuscation en virtualisatie uitleggen",
+ "→ Anti-debugging: de app kijkt terug"], kern=True))
 
-Volg het samen op het bord. Met 150 punten en de juiste code: 3, 7, 5, 1, stop: 35. Met 50 punten en een foute code: 3, 5, stop: 0. Laat de zaal 50 punten met de juiste code doen: 3, 5, 1, stop: 25.
+B.append(slide('kb-antidebug', 'Anti-debugging: de app kijkt terug',
+    tabel(['De app vraagt zich af...', 'Hoe controleert ze dat?', 'Hoe omzeil je het?'],
+          [['Hangt er een **debugger** aan mij?', 'Het besturingssysteem vragen (Windows: `IsDebuggerPresent`), of meten of code verdacht **traag** loopt', 'De controle wegpatchen, of met Frida laten antwoorden: "nee"'],
+           ['Is mijn code **aangepast**?', 'Een controlegetal (checksum) van de eigen code berekenen', 'Ook die controle wegpatchen'],
+           ['Draai ik op een **geroote** telefoon of in een emulator?', 'Zoeken naar typische bestanden en apps', 'De zoektocht laten mislukken'],
+           ['Ben ik een **echte** app op een echt toestel?', '**Play Integrity** (Android), **App Attest** (iOS): Google of Apple tekent een verklaring, je **server** controleert ze', 'Veel moeilijker te vervalsen, want de controle gebeurt op de server. Niet onmogelijk']], [27, 41, 32], 27)
+    + row(rood('Het patroon', 'Elke controle **op het toestel** is zelf code, en code kan je lezen en aanpassen. Je koopt tijd.', size=29),
+          card('De keerzijde', 'Echte gebruikers met een geroote telefoon worden ook geweigerd. En malware gebruikt dezelfde trucs om analisten te ontwijken.', size=29), gap=28, align='stretch'),
+"""Er is nog een familie van technieken die je vaak tegenkomt: anti-debugging. De app kijkt terug naar wie er meekijkt.
 
-Wat is er nu moeilijker? Links toont de structuur de bedoeling. Rechts staan alle blokken naast elkaar, en de volgorde van de cases zegt niets. Wie wil weten wat na wat komt, moet alle waarden van s volgen. Een control-flow graph wordt een platte waaier in plaats van een herkenbare boom: vandaar flattening. In echte code zijn dat honderden states, en wordt de volgende s berekend met een formule in plaats van een leesbaar getal.
+De tabel toont vier vragen die een app zich kan stellen.
 
-Merk ook op wat er niet verborgen is: 100, 10 en 25 staan er nog altijd. Flattening verbergt structuur, geen constanten. Daarom combineert men technieken. Een opaque predicate voegt een voorwaarde toe die altijd dezelfde uitkomst heeft maar moeilijk te bewijzen is. Bij substitution wordt a plus b een lange formule. De zwaarste is virtualization: de code wordt een eigen bytecode met een eigen interpreter. Wie decompileert, ziet enkel die interpreter.""",
-["s = state: welk blok is aan de beurt; 0 = klaar",
- "3: eerste if (7 of 5) · 7: +10 → 5 · 5: tweede if (1 of 0) · 1: +25 → 0",
- "Op het bord: (150, juist) 3-7-5-1 → 35; (50, fout) 3-5 → 0; (50, juist) 3-5-1 → 25",
- "Verborgen: de volgorde. Niet verborgen: 100, 10 en 25",
- "Examen: flattening en virtualization uitleggen",
- "→ Wat doe je in de praktijk?"], kern=True))
+Eén: hangt er een debugger aan mij? Dat kan je gewoon aan het besturingssysteem vragen. Op Windows bestaat daar zelfs een functie voor, IsDebuggerPresent. Of de app meet de tijd: wie stap voor stap door de code loopt met een debugger, is veel trager dan normaal.
 
-B.append(slide('kb-praktijk', 'Wat doe je in de praktijk?',
-    ul(['**Geen geheimen in de client**: geen API-sleutels, geen wachtwoorden, geen kortingscodes',
-        '**Beslis op de server**: prijzen, rechten, licenties',
-        '**Strip** release-builds; geen source maps of debuginfo meeleveren',
-        '**Maak het herroepbaar**: korte tokens, sleutels per gebruiker',
-        '**Pas dan obfuscation**, enkel op het kleine deel dat het waard is, en **meet** de kost',
-        '**Hardware** voor sleutels: secure enclave, TPM',
-        '**Juridisch**: licentie, auteursrecht, bedrijfsgeheim'], size=38, ordered=True)
-    + groen('Onze kortingscode', 'hoort niet *beter verstopt* te worden. Ze hoort **niet in de client**.', size=36, flex='none'),
-"""Wat doe je in de praktijk, in volgorde van belang? Eén: geen geheimen in de client. Geen API-sleutels, geen wachtwoorden, geen kortingscodes. Twee: beslis op de server. De client toont, de server beslist. Drie: strip je release-builds en lever geen source maps mee.
+Twee: is mijn code aangepast? De app berekent een controlegetal van haar eigen code, een checksum, en vergelijkt dat met de verwachte waarde. Heeft iemand een controle weggepatcht, dan klopt het getal niet meer.
 
-Vier: maak het herroepbaar. Als een sleutel uitlekt, moet je ze kunnen intrekken zonder al je gebruikers te treffen. Pas op nummer vijf komt obfuscation, en enkel voor het kleine stuk dat het waard is. Zes: gebruik hardware voor sleutels. Zeven: vergeet de juridische bescherming niet.
+Drie: draai ik op een geroote telefoon of in een emulator? Bankapps doen dat vaak. Ze zoeken naar typische bestanden en apps die op zo'n toestel staan.
 
-Terug naar ons voorbeeld. Hoe moeten we die kortingscode beter verstoppen? Verkeerde vraag. Ze hoort niet in de client. De client stuurt de ingegeven code naar de server, en de server zegt ja of nee.""",
-["Volgorde: geen geheimen in client → server beslist → strippen → herroepbaar → obfuscation",
- "Hardware voor sleutels; juridische bescherming",
- "Kortingscode hoort niet in de client",
- "Examen: de juiste volgorde motiveren",
- "→ Case: games die de client vertrouwden"], kern=True))
+Hoe omzeil je dat? Kijk naar de rechterkolom. Elke controle is zelf ook gewoon code. Je zoekt ze op, en je patcht ze weg. Of je gebruikt Frida om de functie te onderscheppen en altijd te laten antwoorden: nee, er hangt geen debugger aan.
 
-# ------------ waarom moeilijk ------------
-B.append(divider('div-waarom', 'Deel 6', 'Waarom is het zo moeilijk tegen te gaan?', 'Waarom wint de aanvaller uiteindelijk?',
-"""Alle technieken van daarnet hebben één gemeenschappelijk probleem. In dit deel kijken we waarom bescherming in de client nooit volledig kan zijn: praktisch, economisch en wiskundig.""",
-["Waarom bescherming in de client nooit volledig is", "→ Het fundamentele probleem"]))
+De vierde rij is anders. Met Play Integrity op Android en App Attest op iOS vraagt de app aan Google of Apple een ondertekende verklaring: dit is de echte app, op een echt toestel. En die verklaring controleert je server, niet de app zelf. Dat is veel moeilijker te vervalsen, net omdat de beslissing op de server valt. Onmogelijk is het niet, maar het is een veel sterkere drempel.
+
+Het patroon staat linksonder: elke controle op het toestel is code, en code kan je lezen en aanpassen. Je koopt tijd, zoals bij alle bescherming.
+
+En rechtsonder de keerzijde. Gebruikers met een geroote telefoon, die niets verkeerds doen, worden ook geweigerd. En malware gebruikt precies dezelfde trucs, om analisten en hun virtuele machines te ontwijken.""",
+["Debugger? (IsDebuggerPresent, timing) · code aangepast? (checksum) · root/emulator?",
+ "Omzeilen: controle wegpatchen of met Frida laten liegen",
+ "Play Integrity / App Attest: verklaring van Google/Apple, server controleert: veel sterker",
+ "Patroon: controle op het toestel = code = aanpasbaar; koopt tijd",
+ "Keerzijde: echte gebruikers geweigerd; malware gebruikt dezelfde trucs",
+ "Examen: twee anti-debugtechnieken en waarom ze geen garantie zijn",
+ "→ Case: wat levert dat op?"], kern=True))
+
+B.append(slide('case-denuvo', 'Denuvo: wat koopt kopieerbeveiliging?',
+    row(groot_getal('± 20%', 'minder omzet voor een game als Denuvo **meteen** gekraakt wordt', size=100),
+        groot_getal('≈ 0', 'omzetverlies als Denuvo **12 weken** standhoudt', size=100), gap=40)
+    + row(card('Het onderzoek', 'Volckmann (2025): 86 Steam-games, omzet geschat via reviews en spelers. Conclusie: na drie maanden heeft Denuvo **weinig zin** meer.', size=30),
+          card('De prijs', 'Spellen worden trager: *Resident Evil Village* haperde, de **gekraakte** versie niet (2021). Veel studio\'s halen Denuvo er later uit.', size=30), gap=28, align='stretch')
+    + p('Threat model met cijfers: de verdediger **koopt tijd**, en weet nu hoeveel die waard is.', 34, ROOD),
+"""Denuvo is de bekendste kopieerbeveiliging voor pc-games. Het combineert virtualisatie met controles of er met de game geknoeid is, zoals we net zagen. En toch wordt het altijd gekraakt. Heeft het dan zin?
+
+Een econoom, Volckmann, onderzocht dat voor 86 games op Steam. De omzet werd geschat via het aantal reviews en spelers. Het resultaat staat bovenaan. Wordt Denuvo meteen gekraakt, dan verliest een game ongeveer twintig procent van zijn totale omzet. Houdt het twaalf weken stand, dan is er bijna geen verlies meer. Wie wou betalen, heeft dan al gekocht. De conclusie: na drie maanden heeft Denuvo weinig zin meer. Een kanttekening: de studie zit achter een betaalmuur, dus deze cijfers komen uit de samenvatting en uit de pers.
+
+En er is een prijs. Bij Resident Evil Village haperde de beschermde versie, terwijl de gekraakte versie vlot liep. Daarom halen veel studio's Denuvo er na een tijd weer uit.
+
+Dit is een threat model met cijfers. Je koopt tijd, en je weet nu ook hoeveel die tijd waard is.""",
+["Meteen gekraakt: ± 20% minder omzet; 12 weken standgehouden: ≈ 0",
+ "Volckmann 2025: 86 Steam-games; na 3 maanden weinig zin",
+ "Prijs: trager (Resident Evil Village); vaak later verwijderd",
+ "Bescherming koopt tijd",
+ "→ Waarom nooit volledig?"],
+    bron='W. Volckmann II, Entertainment Computing 52 (2025); heise; Digital Foundry', case='Games'))
 
 B.append(slide('kb-mate', 'Het fundamentele probleem',
-    p('**De processor moet de code kunnen uitvoeren.** Wat de processor kan lezen, kan de eigenaar van de processor ook lezen.', 42, ROOD)
+    p('De processor moet de code kunnen uitvoeren. **Wat de processor kan lezen, kan de eigenaar van de processor ook lezen.**', 38)
     + tabel(['Verdediger', 'Aanvaller'],
-            [['Moet **alles** beschermen', 'Heeft **één** gat nodig'],
-             ['Moet het **vóór** de release goed doen', 'Heeft daarna onbeperkt tijd'],
+            [['Moet **alles** beschermen', 'Heeft **één gat** nodig'],
+             ['Moet het goed doen **vóór** de release', 'Heeft daarna **onbeperkt** tijd'],
              ['Mag de gebruiker niet storen', 'Mag traag en omslachtig werken'],
-             ['Betaalt de kost bij **elke** uitvoering', 'Betaalt **één keer** en deelt het resultaat'],
-             ['Moet alles laten werken', 'Moet enkel het interessante begrijpen']], [50, 50], 34)
-    + p('**White-box** of *man-at-the-end*: de inbreker bezit het slot, de sleutel én de werkplaats.', 34, '#595959'),
-"""Het fundamentele probleem past in één zin. De processor moet de code kunnen uitvoeren. Hoe je de code ook versleutelt, op een bepaald moment moet elke instructie in leesbare vorm bij de processor aankomen. Wat de processor kan lezen, kan de eigenaar van de processor ook lezen.
+             ['Betaalt bij **elke** start', 'Kraakt **één keer** en deelt het resultaat']], [50, 50], 33)
+    + p('Wiskundigen bewezen in 2001: **perfecte obfuscation bestaat niet** in het algemeen.', 33, ROOD),
+"""Waarom lukt bescherming nooit volledig? Omdat de processor de code moet kunnen uitvoeren. En wat de processor kan lezen, kan de eigenaar van de computer ook lezen. Die bezit het slot, de sleutel én de werkplaats.
 
-Dat heet een white-box-situatie, of man-at-the-end. Vergelijk het met een slot waarvan de inbreker het slot, de sleutel en een volledig uitgeruste werkplaats bezit.
+Daarbovenop is de strijd oneerlijk verdeeld. Kijk naar de tabel. De verdediger moet alles beschermen, de aanvaller heeft één gat nodig. De verdediger moet het goed doen vóór de release, de aanvaller heeft daarna alle tijd van de wereld. De verdediger mag de gebruiker niet storen, de aanvaller mag zo traag en omslachtig werken als nodig. En de verdediger betaalt de prijs bij elke start van het programma, terwijl de aanvaller één keer kraakt en het resultaat deelt.
 
-De tabel toont de asymmetrie. De verdediger moet alles beschermen, de aanvaller heeft één gat nodig. De verdediger moet het vóór de release goed doen, de aanvaller heeft daarna onbeperkt tijd. En het economische verschil: de verdediger betaalt de prestatiekost bij elke uitvoering, bij elke gebruiker. De aanvaller betaalt één keer en deelt het resultaat met iedereen.""",
-["Processor moet code lezen → eigenaar kan dat ook",
- "White-box / man-at-the-end",
- "Asymmetrie: alles vs één gat, vooraf vs onbeperkt, elke keer vs één keer",
+Er is ook een wiskundig antwoord. In 2001 bewees een groep onderzoekers dat perfecte obfuscation in het algemeen niet kan bestaan. Dat wil niet zeggen dat alles makkelijk te kraken is. Wel dat er geen methode bestaat die elk programma perfect kan verbergen.""",
+["Wat de processor leest, kan de eigenaar ook lezen",
+ "Asymmetrie: alles vs één gat; vooraf vs onbeperkt; elke start vs één keer",
+ "2001: perfecte obfuscation bestaat niet in het algemeen",
  "Examen: de asymmetrie uitleggen",
- "→ Case: de strijd om de laagste laag"], kern=True))
+ "→ Wat werkt dan wel? Een case uit games"], kern=True, bron='B. Barak e.a., CRYPTO 2001'))
 
-B.append(slide('kb-barak', 'Wat zegt de wiskunde?',
-    row(rood('Virtual black-box: onmogelijk (Barak e.a., 2001)',
-             'Ideaal: uit de verborgen code leer je **niets meer** dan uit het gebruik als zwarte doos. Bewezen: er bestaan functies waarvoor **geen enkele** obfuscator dat kan.', size=36),
-        groen('Indistinguishability obfuscation: kan (Jain, Lin, Sahai, 2020)',
-              'Zwakker: twee even grote programma\'s met **hetzelfde gedrag** zijn daarna niet te onderscheiden. Theoretische doorbraak, voor gewone software **veel te traag**.', size=36), gap=40, align='stretch')
+B.append(slide('case-client', 'Never trust the client',
+    row(rood('The Division (2016)', 'De game op je pc meldde zelf zijn positie en gezondheid aan de server. Cheaters **teleporteerden** en werden **onsterfelijk**.', size=31),
+        rood('bnetd (2002)', 'Een nagebouwde Battle.net-server antwoordde "**okay**" op elke licentiecode. De game geloofde het.', size=31),
+        groen('Valorant (2020)', 'De server stuurt **geen posities** van vijanden die je niet kan zien. Een cheat om door muren te kijken heeft niets te lezen.', size=31), gap=28, align='stretch')
     + spacer()
-    + p('Let op wat Barak **niet** zegt: niet dat elk programma gemakkelijk te kraken is, wel dat er **geen algemene methode** bestaat die alles perfect verbergt.', 38, ROOD)
+    + p('Wat de client **weet**, weet de cheater. Wat de client **beslist**, beslist de cheater.', 40, ROOD)
     + spacer(),
-"""Kan perfecte obfuscation bestaan? In 2001 bewees een groep rond Boaz Barak dat het in het algemeen niet kan. Hun ideaal heet virtual black-box. Stel dat je een programma enkel als zwarte doos kan gebruiken: invoer erin, uitvoer eruit. Perfecte obfuscation zou betekenen dat je uit de verborgen code niets meer leert dan dat. Ze construeerden functies waarvoor geen enkele obfuscator dat kan waarmaken.
+"""Wat werkt dan wel? Daarvoor kijken we naar games.
 
-Er bestaat een zwakkere vorm: indistinguishability obfuscation. In 2020 toonden Jain, Lin en Sahai dat die kan bestaan, op basis van vier gangbare cryptografische aannames. Ze garandeert enkel dat je twee programma's met hetzelfde gedrag nadien niet kan onderscheiden. Een grote doorbraak, maar in de praktijk veel te traag.
+In The Division, uit 2016, meldde de game op je eigen pc zelf aan de server waar je stond en hoeveel gezondheid je had. En de server geloofde dat. Cheaters pasten die waarden gewoon aan, en konden zo teleporteren of werden onsterfelijk.
 
-Let goed op wat Barak niet zegt. Het bewijs zegt niet dat elk programma gemakkelijk te kraken is. Het zegt dat er geen algemene methode bestaat die alles perfect verbergt.""",
-["Barak 2001: virtual black-box in het algemeen onmogelijk",
- "Jain-Lin-Sahai 2020: iO kan, op basis van vier aannames; onbruikbaar traag",
- "Niet: alles is gemakkelijk te kraken. Wel: geen algemene perfecte methode",
- "Examen: correct weergeven wat het resultaat wel en niet zegt",
- "→ De prijs van bescherming"], kern=True, bron='ePrint 2001/069; ePrint 2020/1003'))
+In 2002 bouwden fans een eigen versie van de Battle.net-server van Blizzard: bnetd. Die antwoordde gewoon okay op elke licentiecode. En de game geloofde dat ook.
 
-B.append(slide('prijs', 'De sterkste bescherming, en haar prijs',
-    tabel(['Zelfde programma\'s', 'Instructies'],
-          [['Origineel', '1.125'], ['VMProtect 3.5', '± 531.790'], ['Themida 3.1', 'meer dan 5.000.000']], [50, 50], 36)
-    + row(groot_getal('17 / 28', 'beschermde binaries: control flow **volledig** hersteld door Pushan', size=96),
-          groot_getal('988 / 1.000', 'met Tigress beschermde binaries volledig geanalyseerd', size=96), gap=60)
-    + ul(['Trager, groter, onleesbare crashrapporten, **antivirus** slaat aan',
-          'Kan **echte lekken verbergen** voor wie ze wil melden',
-          '**Kerckhoffs** (1883): een systeem moet veilig blijven als alles behalve de sleutel bekend is'], size=33),
-"""Virtualization is de sterkste gangbare techniek. Wat kost dat? Pushan, een onderzoek van maart 2026, gebruikte kleine programma's van samen 1.125 instructies. Onder VMProtect werden dat er meer dan een half miljoen, onder Themida meer dan vijf miljoen. Dat kan je je enkel veroorloven voor een heel klein stukje van je programma.
+Valorant draait het om. De server stuurt je computer geen posities door van vijanden die je toch niet kan zien. Een cheat om door muren te kijken heeft dan niets om te lezen. Dat kost wel extra rekenwerk op de server.
 
-En hoeveel kreeg je ervoor terug? Pushan herstelde bij zeventien van de achtentwintig beschermde binaries de control flow volledig. Bij duizend binaries beschermd met Tigress lukte de analyse in 988 gevallen.
+De les staat onderaan. Wat de client weet, weet de cheater. Wat de client beslist, beslist de cheater. Belangrijke beslissingen horen dus op de server.""",
+["The Division: client meldde zelf positie en gezondheid → teleporteren",
+ "bnetd: nagebouwde server zegt 'okay' op elke code",
+ "Valorant: server stuurt geen onzichtbare vijanden",
+ "Wat de client weet/beslist, weet/beslist de cheater",
+ "→ Wat doe je dus in de praktijk?"],
+    bron='Game Developer (27/04/2016); Riot Games tech blog (14/04/2020); Davidson v. Jung (8th Cir. 2005)', case='Games'))
 
-Er zijn nog andere kosten. Crashrapporten worden onleesbaar. Antivirus vertrouwt je niet. En je kan echte lekken verbergen voor de mensen die ze willen melden. Kerckhoffs zei het in 1883 al voor cryptografie: een systeem moet veilig blijven als alles behalve de sleutel bekend is.""",
-["1.125 instructies → ± 531.790 (VMProtect) → > 5 miljoen (Themida)",
- "Pushan: 17 van 28 volledig; Tigress 988 van 1.000",
- "Nevenkosten: snelheid, crashrapporten, antivirus, verborgen lekken",
- "Kerckhoffs 1883",
- "→ Case: zelfs met eigen hardware"], bron='Pushan, arXiv 2603.18355 (03/2026)'))
-
-# ------------ tooling ------------
-B.append(divider('div-tools', 'Deel 7', 'De klassieke tooling', 'Welk gereedschap voor welk bestand?',
-"""Voor we bij REA komen, moeten we het gereedschap kennen dat REA aanstuurt. Dit deel is een overzicht van de gereedschapskist.""",
-["Het gereedschap dat REA straks aanstuurt", "→ Decompilers voor machinecode"]))
-
-B.append(slide('tools-native', 'Decompilers voor machinecode',
-    tabel(['Tool', 'Licentie', 'Sterk in'],
-          [['Ghidra (NSA, 2019)', 'Open source', 'Veel architecturen, scripts, headless, samenwerken'],
-           ['IDA Pro + Hex-Rays', 'Commercieel', 'De klassieke reference; FLIRT-signatures; Rust in 9.5'],
-           ['Binary Ninja', 'Commercieel', 'Goede API, meerdere IR-lagen'],
-           ['Hopper', 'Commercieel, demo', 'macOS en Linux; Objective-C (gebruikt in deze les)'],
-           ['radare2 / Rizin + Cutter', 'Open source', 'Commandoregel en scripting'],
-           ['angr', 'Open source', 'Symbolische uitvoering in Python'],
-           ['Kuna', 'Open source', 'Eén uitvoerbaar bestand, gemakkelijk te automatiseren']], [28, 22, 50], 33)
-    + p('Begin met triage: `file`, `strings`, `nm`, `otool`/`readelf`, Detect It Easy.', 34, ROOD),
-"""De grote decompilers voor machinecode. Ghidra werd ontwikkeld door de Amerikaanse NSA en in 2019 vrijgegeven als open source. Het ondersteunt heel veel processoren en je kan het automatiseren. Versie 12.2 verscheen in oktober 2026 en vraagt JDK 25. IDA Pro is de klassieke commerciële reference. Binary Ninja en Hopper zijn andere commerciële opties; Hopper gebruikten wij voor deze les. Radare2 en zijn afsplitsing Rizin zijn open source en werken vooral op de commandoregel. Angr is een onderzoeksplatform voor symbolische uitvoering. Kuna is nieuw en bestaat uit één uitvoerbaar bestand, wat automatiseren gemakkelijk maakt.
-
-Je begint nooit met een decompiler. Je begint met triage: kijk met file, strings en nm wat je in handen hebt.""",
-["Ghidra, IDA, Binary Ninja, Hopper, radare2/Rizin, angr, Kuna",
- "Ghidra en Rizin gratis; IDA de commerciële reference",
- "Eerst triage: file, strings, nm, otool/readelf",
- "→ Andere platformen"], bron='GitHub-releases en productsites, geraadpleegd 30/11/2026'))
-
-B.append(slide('kb-tools-keuze', 'Welk gereedschap voor welk bestand?',
-    tabel(['Je hebt ...', 'Gebruik ...'],
-          [['`.dll` / `.exe` van .NET', '**ILSpy**, **dnSpyEx**'],
-           ['`.jar` / `.class`', '**CFR**, **Vineflower**'],
-           ['`.apk`', '**JADX** (code), **Apktool** (resources)'],
-           ['`.pyc`', '`dis`, **pycdc**'],
-           ['JavaScript, `.asar` (Electron)', 'Prettier, **wakaru**, webcrack, `asar`, source maps'],
-           ['`.wasm`', '**WABT** (`wasm2wat`, `wasm-decompile`)'],
-           ['Firmware', '**binwalk**, **unblob**, daarna Ghidra'],
-           ['Draaiend programma', '**GDB/LLDB**, x64dbg, **Frida**, Wireshark, mitmproxy, DevTools'],
-           ['Twee versies', '**BinDiff**, **Diaphora**']], [38, 62], 32)
-    + p('Een .NET-bestand in Ghidra is het verkeerde gereedschap. Een Rust-binary in ILSpy ook.', 33, ROOD),
-"""Deze tabel beantwoordt de praktische vraag: je krijgt een bestand, wat nu? Voor .NET gebruik je ILSpy of dnSpyEx. Voor Java CFR of Vineflower. Een Android-app open je met JADX voor de code en Apktool voor de resources. Voor JavaScript en Electron heb je formatteerders en tools zoals wakaru, die een bundel terug opsplitsen in modules.
-
-Voor WebAssembly ken je WABT misschien uit het labo. Firmware pak je eerst uit met binwalk of unblob. Voor een draaiend programma heb je debuggers, Frida om functies te onderscheppen, en Wireshark of mitmproxy voor het netwerkverkeer. En om twee versies te vergelijken bestaan BinDiff en Diaphora.
-
-Het principe: eerst weten wat je hebt, dan pas kiezen. Een .NET-bestand in Ghidra openen kan, maar je gooit alle metadata weg die ILSpy wel gebruikt.""",
-["Per bestandstype een andere tool",
- ".NET: ILSpy; Java: CFR; Android: JADX; Wasm: WABT; firmware: binwalk",
- "Dynamisch: GDB/LLDB, Frida, Wireshark; diff: BinDiff, Diaphora",
- "Examen: voor een gegeven bestand de juiste tool kiezen",
- "→ Hoe werkt een decompiler vanbinnen?"], kern=True))
-
-B.append(slide('kb-decompiler', 'Hoe werkt een decompiler vanbinnen?',
-    flow(card('1. Laden', 'PE, ELF, Mach-O', size=31), card('2. Disassembleren', 'bytes → instructies', size=31),
-         card('3. Liften', 'instructies → IR', size=31), card('4. CFG', 'basic blocks en jumps', size=31))
-    + flow(card('5. Dataflow', 'registers → variabelen', size=31), card('6. Types', 'adres, getal, struct?', size=31),
-           card('7. Structureren', 'goto → if, while', size=31), groen('8. Uitvoer', 'pseudocode', size=31))
+B.append(slide('kb-praktijk', 'Wat doe je in de praktijk?',
+    ul(['**Geen geheimen in de app**: geen API-sleutels, wachtwoorden of kortingscodes',
+        '**Beslis op de server**: prijzen, rechten, licenties',
+        '**Strip** je releases; lever geen debugbestanden of source maps mee',
+        'Maak alles **herroepbaar**: korte tokens, een sleutel per gebruiker',
+        'Pas dan **obfuscation**, enkel waar het de moeite is, en meet wat het kost'], size=38, ordered=True)
     + spacer()
-    + ul(['Een **compiler in omgekeerde richting**',
-          'De **IR** (bij Ghidra *P-Code*) vermijdt dat je alles per processor moet schrijven: zelfde idee als in de WebAssembly-les',
-          'Stap 1 tot 4 zijn grotendeels **feiten**, stap 5 tot 7 zijn **heuristieken**: daar ontstaan fouten'], size=35),
-"""Hoe werkt een decompiler vanbinnen? In acht stappen. Hij laadt het bestand en zet bytes om naar instructies. Dan volgt liften: de instructies worden omgezet naar een intermediate representation, kortweg IR. Bij Ghidra heet die P-Code. Waarom? Dezelfde reden als in de les over WebAssembly: met een IR hoef je de rest maar één keer te schrijven, voor alle processoren samen.
-
-Daarna tekent hij de control-flow graph: welke blokken zijn er en hoe springen ze naar elkaar. Dataflow-analyse maakt van registers variabelen. Dan raadt hij de types, en ten slotte zet hij jumps om naar if en while.
-
-Het is een compiler in omgekeerde richting. De eerste stappen zijn grotendeels feiten, al zagen we dat ook function boundaries fout kunnen gaan. De latere stappen zijn heuristieken, en daar ontstaan de meeste fouten.""",
-["Laden → disassembleren → liften (IR) → CFG → dataflow → types → structureren → uitvoer",
- "Compiler in omgekeerde richting; IR zoals bij Wasm/LLVM",
- "Begin = grotendeels feiten, einde = heuristieken",
- "Examen: de stappen in volgorde uitleggen",
- "→ Praktijk: Adobe-software die blijft leven"], kern=True))
-
-# ------------ REA ------------
-B.append(divider('div-rea', 'Trend 1', 'REA: reverse engineer anything', 'Wat doet REA eigenlijk allemaal?',
-"""Nu de trend waar het dit jaar over gaat. Al dat gereedschap vroeg tot nu toe een ervaren mens. REA geeft het aan een AI-agent. We bekijken wat het is, welke tools het gebruikt, hoe het werkt, wat het allemaal doet, en wat onafhankelijke metingen erover zeggen.""",
-["Al het gereedschap in handen van een AI-agent", "→ Wat is REA?"]))
-
-B.append(slide('kb-rea', 'Wat is REA?',
-    p('**REA** (*Reverse Engineer Anything*) is een open-source **orchestration layer** die reverse-engineeringtools beschikbaar maakt voor **AI-agents**.', 37)
-    + row(card('De skill', '`reverse-engineer-anything`: een map Markdown met **instructies**. Welke tool voor welk bestand? Hoe bewijs je iets? Voert zelf niets uit.', size=34),
-          groen('De MCP-server en CLI', '`rea-agents` op npm: de **tools** zelf. Via MCP aangeroepen door een agent, of rechtstreeks in de terminal.', size=34), gap=32, align='stretch')
-    + ul(['MIT-licentie, TypeScript; repository sinds **14 april 2026**, versie **7.0.0** op 30 november 2026',
-          '± **484.000** GitHub-sterren op 30/11/2026: een maat voor **aandacht**, niet voor kwaliteit',
-          'Werkt met Claude Code, Codex, Cursor, VS Code, Gemini CLI, ...'], size=33)
-    + rood('Misverstand', 'Enkel de skill installeren geeft je **instructies, geen tools**. En REA **decompileert zelf geen machinecode**.', size=32, flex='none'),
-"""REA staat voor Reverse Engineer Anything. Het is een open-sourceproject van dit jaar dat reverse-engineeringtools beschikbaar maakt voor AI-agents.
-
-Er zijn twee onderdelen die je uit elkaar moet houden. De skill is een map met Markdown-bestanden: instructies voor de agent. Welke tool hoort bij welk bestand, hoe bewijs je een conclusie, wanneer moet je stoppen? Een skill voert zelf niets uit. De MCP-server bevat de tools. MCP, het Model Context Protocol, is de standaard waarmee een agent externe tools ontdekt en aanroept. Je zag het al in de les over GraphQL. Dezelfde tools zijn ook via de terminal te gebruiken.
-
-Het project is razend populair: bijna een half miljoen sterren volgens GitHub. Dat meet aandacht en geen kwaliteit. En onthoud het grootste misverstand: REA decompileert zelf geen machinecode. Het stuurt andere tools aan.""",
-["Orchestration layer: RE-tools voor AI-agents; MIT, sinds april 2026, v7.0.0",
- "Skill = instructies (Markdown); MCP-server/CLI = tools",
- "Sterren meten aandacht, geen kwaliteit",
- "REA decompileert zelf geen machinecode",
- "Examen: verschil tussen skill en MCP-server",
- "→ De architectuur"], kern=True, bron='github.com/morluto/rea (30/11/2026)'))
-
-B.append(slide('kb-rea-architectuur', 'Hoe zit REA in elkaar?',
-    flow(card('Jij', 'een vraag', size=32), card('AI-agent', 'leest de **skill** en kiest', size=32),
-         rood('REA-server', 'lokaal, Node.js, via **MCP** of CLI', size=32), groen('Evidence', 'resultaat + herkomst + beperkingen', size=32))
-    + p('Achter de REA-server:', 36, bold=True)
-    + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:24px">'
-    + card('Eigen parsers', 'PE/ELF/Mach-O-headers, .NET-metadata, JavaScript, ASAR, plist, ROM\'s', size=32)
-    + card('Providers', '**Hopper**, **Ghidra**, **IDA** of **Kuna** decompileren', size=32)
-    + card('Specialisten', 'JADX, Apktool, WABT, Binwalk, Unblob, pwntools, YARA', size=32)
-    + card('Runtime', 'Browser en Electron (CDP), LLDB, GDB, Frida', size=32)
-    + '</div>' + spacer()
-    + p('De **provider** decompileert, **REA** vraagt en bewijst, de **agent** redeneert, **jij** controleert.', 38, ROOD),
-"""Zo zit REA in elkaar. Jij stelt een vraag aan je agent. De agent leest de skill en kiest een tool. Die vraag gaat naar de REA-server, een Node-programma dat lokaal draait. Het antwoord komt terug als een Evidence-record: het resultaat, met de herkomst en de beperkingen erbij.
-
-Achter de server zitten vier groepen. Eén: eigen parsers, voor formaten waar geen decompiler nodig is, zoals headers, .NET-metadata en JavaScript. Twee: providers. Dat is REA's woord voor een decompiler: Hopper, Ghidra, IDA of Kuna. Drie: gespecialiseerde tools zoals JADX voor Android en Binwalk voor firmware. Vier: runtimetools, om te kijken wat een draaiend programma doet.
-
-De taakverdeling onthoud je zo: de provider decompileert, REA vraagt en bewijst, de agent redeneert, en jij controleert.""",
-["Jij → agent (skill) → REA-server (MCP/CLI) → Evidence",
- "Vier groepen: eigen parsers, providers, specialisten, runtime",
- "Provider decompileert, REA vraagt en bewijst, agent redeneert, jij controleert",
- "Examen: de architectuur kunnen tekenen",
- "→ Welke tools precies?"], kern=True, bron='github.com/morluto/rea, docs/'))
-
-B.append(slide('rea-tools', 'Welke tools gebruikt REA?',
-    tabel(['Doelwit', 'Tool achter REA', 'Meegeleverd?'],
-          [['Native binary', '**Hopper**, **Ghidra**, **IDA** (via MCP), **Kuna**', 'Nee (Hopper optioneel via setup)'],
-           ['.NET: metadata en CIL', 'Eigen statische parser', 'Ja'],
-           ['JavaScript, ASAR, Electron', 'Eigen analyse (Babel, source maps), wakaru', 'Ja'],
-           ['Android', '**JADX** + JDK, **Apktool**', 'Nee'],
-           ['Firmware', '**Binwalk**, **Unblob**', 'Nee'],
-           ['WebAssembly', '**WABT**', 'Nee'],
-           ['ELF en crashdumps', '**pwntools**, GDB/pwndbg', 'Nee'],
-           ['Draaiend: web, native', 'Chrome DevTools Protocol, **LLDB**, **GDB**, **Frida**', 'Nee'],
-           ['Extra', 'objdump, Rizin/Cutter, YARA, mitmproxy; evmole (EVM)', 'Enkel evmole']], [26, 48, 26], 30)
-    + p('`inspect_rust_binary` **decompileert geen Rust**: het leest afhankelijkheden (`cargo-auditable`) en de compilercommit.', 31, ROOD),
-"""Welke tools gebruikt REA precies? Voor native binaries één van vier decompilers. Die zijn niet meegeleverd: je moet ze zelf hebben, en voor de commerciële ook een licentie. Enkel Hopper kan de setup voor je installeren, na je toestemming.
-
-Voor .NET en JavaScript heeft REA eigen parsers. Daar heb je dus geen decompiler voor nodig. Android loopt via JADX en een JDK, firmware via Binwalk en Unblob, WebAssembly via WABT. Voor draaiende programma's gebruikt het het Chrome DevTools Protocol, LLDB, GDB en Frida.
-
-Let op de naam inspect_rust_binary. Die klinkt als een Rust-decompiler, maar is dat niet. Ze leest de lijst van afhankelijkheden, en enkel als het programma met cargo-auditable gebouwd werd, en zoekt de commit van de compiler. Rust-code lezen gebeurt nog altijd via Hopper, Ghidra, IDA of Kuna.""",
-["Native: Hopper, Ghidra, IDA, Kuna (zelf voorzien)",
- ".NET en JavaScript: eigen parsers, geen decompiler nodig",
- "Android: JADX/Apktool; firmware: Binwalk/Unblob; Wasm: WABT; runtime: CDP, LLDB, GDB, Frida",
- "inspect_rust_binary is geen Rust-decompiler",
- "→ Wat kunnen die tools allemaal?"], bron='REA 7.0.0: docs/reference/supported-targets.md, docs/rust-binaries.md'))
-
-B.append(slide('rea-werkwoorden', 'Wat kan REA allemaal? 139 tools, negen werkwoorden',
-    tabel(['Soort', 'Vraag', 'Voorbeelden'],
-          [['inspect', 'Wat is dit?', '`inspect_managed_artifact`, `inspect_macho`, `inspect_plist`'],
-           ['list / search', 'Waar moet ik kijken?', '`list_procedures`, `search_strings`'],
-           ['analyze / decompile', 'Wat doet deze functie?', '`analyze_function`, `procedure_pseudo_code`'],
-           ['trace', 'Hoe hangt het samen?', '`trace_call_path`, `trace_application_feature`, `xrefs`'],
-           ['observe / capture', 'Wat gebeurt er bij het draaien?', '`observe_native_calls`, `observe_web_session`'],
-           ['compare', 'Wat is er veranderd?', '`compare_application_versions`, `compare_functions`'],
-           ['annotate', 'Wat heb ik begrepen?', '`set_address_name`, `comment`'],
-           ['verify', 'Klopt mijn reconstructie?', '`verify_reconstruction`, obligation ledger'],
-           ['bewijs', 'Wat weet ik (niet)?', '`export_evidence_bundle`, `record_unknown`']], [22, 32, 46], 30)
-    + p('Versie 6.3.0: 139 MCP-tools. Op onze machine, met enkel Hopper en zonder open bestand: **59 beschikbaar**.', 31, '#595959'),
-"""Wat doet REA allemaal? De versie op onze machine, 6.3.0, biedt 139 tools. Dat lijkt onoverzichtelijk, maar ze volgen een vast patroon van werkwoorden, en die komen overeen met vragen van een analist.
-
-Inspect: wat is dit? List en search: waar moet ik kijken? Analyze en decompile: wat doet deze functie? Trace: hoe hangt het samen, van knop tot functie? Observe en capture: wat gebeurt er tijdens het draaien? Compare: wat is er veranderd tussen twee versies? Annotate: geef namen en commentaar. Verify: klopt mijn reconstructie? En ten slotte bewijs: exporteer alles wat je weet, en noteer wat je niet weet.
-
-Niet alles werkt altijd. Op onze machine, met enkel Hopper ingesteld en nog geen bestand geopend, waren er 59 beschikbaar. De tool binary_session vertelt per tool waarom ze niet werkt en wat je kan doen.""",
-["139 tools in 6.3.0; negen soorten werkwoorden = vragen van een analist",
- "inspect, list/search, analyze, trace, observe, compare, annotate, verify, bewijs",
- "59 beschikbaar op onze machine zonder open bestand; binary_session zegt waarom",
- "→ Hoe verloopt een onderzoek?"], bron='binary_session, REA 6.3.0, eigen machine (30/11/2026)'))
-
-B.append(slide('kb-rea-werkwijze', 'Hoe werkt REA? De werkwijze uit de skill',
-    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px">'
-    + card('1. Routeer eerst', 'ASAR → `analyze_javascript_application`; .NET → `inspect_managed_artifact`; native → `open_binary`', size=34)
-    + card('2. Samenvatting eerst', 'Kleinste nuttige overzicht; niets herhalen', size=34)
-    + card('3. Volg één vraag', 'string → xref → functie → callers', size=34)
-    + card('4. Bevestig', 'Met het **soort bewijs** dat de vraag vereist', size=34)
-    + card('5. Houd een register bij', 'Conclusies met Evidence-ID, en onbekenden', size=34)
-    + groen('6. Sluit af', 'Beantwoord, deels, of open?', size=34) + '</div>'
-    + spacer()
-    + p('Is er gewoon **broncode**? Dan gebruik je REA **niet**. Statische code bewijst nooit dat iets **uitgevoerd** werd.', 36, ROOD),
-"""Hoe werkt een onderzoek met REA? De skill schrijft een werkwijze voor die sterk lijkt op de zes stappen uit deel twee.
-
-Eén: routeer eerst. Bepaal wat voor bestand het is en kies de juiste ingang. Twee: begin met een samenvatting, en herhaal geen aanroepen. Drie: volg één vraag van begin tot einde, van string naar functie naar callers. Vier: bevestig met het juiste soort bewijs. Wil je beweren dat iets gebeurt, dan heb je runtimebewijs nodig. Statische code bewijst enkel dat het kan gebeuren. Vijf: houd een register bij. Zes: sluit af, en zeg eerlijk welke vragen open bleven.
-
-Er staat ook iets in over wanneer je het niet gebruikt. Heb je gewoon de broncode, lees dan de broncode. REA is bedoeld voor wat geleverd werd zonder bron.""",
-["Routeren → samenvatting → één vraag volgen → bevestigen → register → afsluiten",
- "Statisch bewijs ≠ bewijs van uitvoering",
- "Broncode beschikbaar? Geen REA gebruiken",
- "Examen: de zes stappen en waarom stap 4 belangrijk is",
- "→ Evidence"], kern=True, bron='SKILL.md, reverse-engineer-anything 6.3.0'))
-
-B.append(slide('kb-evidence', 'Evidence: het hart van REA',
-    row(col(code('''
-{
-  "evidence_id": "ev_8cec38e319d9…",
-  "subject": { "name": "rs-strip",
-    "digest": { "sha256": "edae8516e7e7…" } },
-  "provider": { "id": "hopper" },
-  "operation": "search_strings",
-  "parameters": { "pattern": "AP-2026" },
-  "normalized_result": [],
-  "confidence": "observed",
-  "authority": "shipped-artifact",
-  "limitations": [
-    "Results depend on Hopper's …"
-  ]
-}''', 'json', 25), flex='1.1'),
-        col(ul(['**Hash**: over welk bestand, exact?', '**Provider**: wie zegt dit?', '**Operatie**: herhaalbaar',
-                '**Confidence**: gezien (`observed`), berekend (`derived`) of vermoed (`inferred`)',
-                '**Authority**: bestand of uitvoering?', '**Limitations**: wat bewijst dit niet?'], size=32),
-            rood('Controleerbaar is niet hetzelfde als juist', 'Resultaat: niets gevonden. Toch controleert het programma exact deze code.', size=31)), gap=44),
-"""Dit is het hart van REA: het Evidence-record. Dit voorbeeld is echt, maar ingekort: de hashes zijn afgekapt, provider en parameters hebben in het echt meer velden, en er staan meer beperkingen in. Het formaat is JSON: namen links, waarden rechts. We zochten AP-2026 in de stripped Rust-binary. We lopen de velden af.
-
-evidence_id: een uniek nummer voor dit resultaat. De agent verwijst ernaar in zijn verslag, zoals een voetnoot. Wie twijfelt, zoekt het nummer op.
-
-subject: waarover gaat het? name is de bestandsnaam, maar die kan iedereen wijzigen. Daarom staat er een sha256-digest bij, een vingerafdruk van de inhoud. Verandert één byte, dan verandert de hash. Zo weet je dat het bewijs over exact dit bestand gaat.
-
-provider: wie zegt dit? Hier Hopper. Ghidra zou een ander antwoord kunnen geven.
-
-operation en parameters: welke vraag werd gesteld? search_strings met het patroon AP-2026. Met deze twee velden kan je dezelfde vraag opnieuw stellen.
-
-normalized_result: het antwoord. De rechte haken zijn een lege lijst: niets gevonden. Dat is iets anders dan een fout: de zoekopdracht is gelukt, maar leverde niets op.
-
-confidence observed: de tool heeft dit rechtstreeks vastgesteld. Het zegt iets over hoe we het weten. derived betekent berekend uit andere resultaten, inferred betekent vermoed.
-
-authority shipped-artifact: het komt uit het geleverde bestand, niet uit een uitvoering. We weten dus niets over wat er tijdens het draaien gebeurt.
-
-limitations: wat bewijst dit niet? Het resultaat hangt af van de analyse die Hopper maakte. In het volledige record staat bijvoorbeeld ook dat Hopper lange teksten in stukken kan splitsen.
-
-Waarom al die moeite? Een taalmodel klinkt even zeker over wat het las als over wat het verzon. Met een Evidence-ID kan een mens elke uitspraak nakijken.
-
-Laat de zaal nu twee zinnen vergelijken. Zin één: Hopper vond in dit bestand geen string AP-2026. Die zin is bewezen. Zin twee: dit programma controleert niet op AP-2026. Die zin is fout, dat zagen we daarstraks. De stap van zin één naar zin twee is een redenering van de agent, en die staat niet in het record. Evidence bewijst dat een tool iets meldde, niet dat de conclusie klopt.""",
-["subject + sha256: exact dit bestand; provider: wie zegt het; operation + parameters: herhaalbaar",
- "normalized_result [] = gelukt, maar niets gevonden (geen fout)",
- "observed / derived / inferred; authority = bestand, geen uitvoering",
- "Zin 1 'Hopper vond geen string' = bewezen; zin 2 'het programma controleert er niet op' = fout",
- "Examen: de velden uitleggen; controleerbaar ≠ juist",
- "→ Wat zagen we zelf?"], kern=True, bron='eigen proef, REA 6.3.0 + Hopper (30/11/2026), ingekort'))
-
-B.append(slide('rea-proef', 'Onze eigen proef met REA',
-    tabel(['Stap', 'REA-tool', 'Resultaat'],
-          [['C openen', '`open_binary`', 'Mach-O, arm64, SHA-256'],
-           ['Functies', '`list_procedures`', '5 procedures; `main` heet `EntryPoint`'],
-           ['Decompileren', '`procedure_pseudo_code`', 'Volledige logica en de code'],
-           ['Rust openen', '`binary_overview`', '711 procedures, 154 strings'],
-           ['Zoeken', '`search_strings`, `search_procedures`', '**Niets** voor "AP-2026" en "korting"'],
-           ['Rust decompileren', '`procedure_pseudo_code`', '4.028 regels; logica in de eerste veertig'],
-           ['C#', '`inspect_managed_artifact`', 'Volledige metadata; **geen** C#-code']], [22, 36, 42], 33)
-    + rood('Eerlijke kanttekening', 'Bij Rust gaven **wij** het adres op, want we hadden de niet-stripped versie ernaast. In het echt moet je die ene functie uit 711 zelf vinden.', size=32, flex='none'),
-"""Dit is wat we zelf deden met REA en Hopper. Bij C ging alles vlot: openen, vijf procedures, en de volledige logica met de code.
-
-Bij Rust werd het lastiger. Zevenhonderdelf procedures. Zoeken op AP-2026 en op korting leverde niets op. De pseudocode van de functie was vierduizend regels lang, al stond de echte logica in de eerste veertig.
-
-Bij C# gaf REA de volledige metadata: types, methodes, references, zonder iets uit te voeren. Maar geen C#-code. Daarvoor heb je ILSpy nodig.
-
-En nu de eerlijke kanttekening. Bij Rust wisten wij het adres van de functie al, omdat we de niet-stripped versie ernaast hadden. In het echt moet je die ene functie uit zevenhonderdelf zelf vinden. Dat is het moeilijke werk, en dat hebben we hier overgeslagen.""",
-["C: alles vlot; Rust: zoeken levert niets op, pseudocode te lang",
- "C#: metadata, geen gedecompileerde C#",
- "Kanttekening: het adres van de Rust-functie kenden we al",
- "→ Reconstructie en verificatie"], bron='eigen proef, 30/11/2026'))
-
-B.append(slide('rea-reconstructie', 'Reconstructie en verificatie',
-    p('"See a feature you like. Understand how it works, down to the binary level."', 36, '#595959')
-    + flow(card('Evidence', 'wat doet het origineel?', size=33), card('Obligation ledger', 'wat moet bewezen worden?', size=33),
-           card('Eigen code', 'geschreven door de agent', size=33), groen('Verificatie', 'zelfde gedrag op de testgevallen?', size=33))
-    + ul(['Een verplichting sluit pas met een **eigenaar**, **testgevallen** én een **geslaagde controle**',
-          'Het bewijs moet van **hetzelfde niveau** zijn als de waarneming',
-          'Voorbeeld DX-Ball (projectsite): geluidsfunctie vergeleken met **3.205** gevallen van de originele x86-code'], size=35)
-    + rood('Let op', '`verify_reconstruction` bewijst enkel de **opgegeven** gevallen, geen algemene gelijkheid. En technisch kunnen is niet hetzelfde als **mogen** (deel 10).', size=33, flex='none'),
-"""REA verkoopt zichzelf met de zin: zie een functie die je leuk vindt, en begrijp hoe ze werkt. De agent kan op basis van de Evidence een eigen implementatie schrijven.
-
-Om te vermijden dat dat giswerk wordt, bestaat de obligation ledger: een lijst van alles wat bewezen moet worden. Een verplichting wordt pas afgesloten als er een eigenaar is, testgevallen, en een geslaagde controle. Het bewijs moet bovendien van hetzelfde niveau zijn als de oorspronkelijke waarneming. Een voorbeeld van de projectsite is DX-Ball, een oud spel, waar een geluidsberekening met 3.205 gevallen van de originele code vergeleken werd.
-
-Let op twee dingen. De verificatie bewijst enkel de opgegeven gevallen, net zoals unit tests. En dat iets technisch kan, betekent niet dat het mag.""",
-["Evidence → obligation ledger → eigen code → verificatie",
- "Sluit pas met eigenaar, testgevallen en geslaagde controle",
- "DX-Ball: 3.205 gevallen vergeleken",
- "Bewijst enkel opgegeven gevallen; kunnen ≠ mogen",
- "→ Werkt het beter?"], bron='github.com/morluto/rea: README, docs/reference'))
-
-B.append(slide('kb-rea-kritisch', 'Werkt het beter dan een agent zonder REA?',
-    row(col(h3('rea-lab: 482 runs', 38),
-            ul(['Vijf vooraf geregistreerde studies (Windows, REA 6.4.0, Claude Code)',
-                '**Geen enkele** significante winst in slaagkans',
-                'Studie 1: 28/30 **met en zonder** REA, maar ± dubbel zo traag',
-                'Studie 2: 11/24 zonder, 4/24 met (p = 0,092: niet significant)'], size=31)),
-        col(h3('leanrea: 36 runs', 38),
-            ul(['Skill van 8 KB + gewone commandoregel: **74/75**, REA 6.5.0: **75/75**',
-                '38% minder tijd, 35% minder kost',
-                'Beperking: één model, één machine, zonder Ghidra, Hopper of JADX'], size=31)), gap=56)
-    + row(groen('Wat dit wel zegt', '**Meer tools is niet vanzelf een beter resultaat.** Gebruik REA voor gerichte vragen.', size=32),
-          rood('Wat dit niet zegt', 'Niet dat REA nutteloos is: oudere versies, kleine opgaven, en **controleerbaarheid** werd niet gemeten.', size=32), gap=32, align='stretch'),
-"""De vraag die een informaticus moet stellen: werkt het beter dan een agent zonder REA? Er bestaan onafhankelijke metingen, en ze zijn nuchter.
-
-Rea-lab deed vijf vooraf geregistreerde studies met samen 482 runs. In geen enkele werd een significante winst in slaagkans gevonden. In de eerste studie werden 28 van de 30 opgaven opgelost, met en zonder REA, maar met REA duurde het ongeveer dubbel zo lang. In de tweede scoorde de groep zonder REA zelfs hoger, al is dat verschil niet significant.
-
-Leanrea verving de 139 tools door een skill van acht kilobyte met gewone commandoregeltools, en haalde bijna dezelfde score met minder tijd en geld. Wel op één model en één machine, en zonder Ghidra of Hopper in beide groepen. De maker heeft ook belang bij het resultaat.
-
-Wat bewijst dit? Dat meer tools niet vanzelf een beter resultaat geven. Wat bewijst het niet? Dat REA nutteloos is. Het gaat over oudere versies en kleine opgaven, en controleerbaarheid werd niet gemeten.""",
-["rea-lab: 482 runs, geen significante winst, ± dubbel zo traag",
- "leanrea: 74/75 tegenover 75/75, 38% minder tijd; kleine meting, belanghebbende maker",
- "Meer tools ≠ beter resultaat; maar controleerbaarheid niet gemeten",
- "Examen: een meting correct interpreteren, met beperkingen",
- "→ Grenzen en risico's"], kern=True, bron='rea-lab en leanrea (GitHub), via awesome-reverse-engineer-anything'))
-
-B.append(slide('rea-risico', 'Grenzen en risico\'s van REA',
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px 32px">'
-    + rood('Lokaal, maar niet privé', 'Analyse lokaal; de resultaten gaan naar de **modelaanbieder**.', size=33)
-    + rood('Dynamische tools voeren echt uit', '`observe_native_calls` start het programma. Geen malware op je eigen toestel.', size=33)
-    + rood('Prompt injection', 'Strings in een binary zijn door een vreemde geschreven.', size=33)
-    + rood('Namaak', 'Kopieën van een populaire repository. Enkel officiële bronnen.', size=33)
-    + card('Contextkost', 'Eén aanroep van `binary_session`: **194.894** tekens bij ons.', size=33)
-    + card('Beschikbaarheid', 'Hangt af van OS, engine, bestand en **licentie** (IDA, Hopper, JEB).', size=33)
-    + '</div>' + spacer()
-    + p('**Disclaimer** van het project: geen steun voor DRM-omzeiling, cheats of het kopiëren van beschermde code en assets.', 34, '#595959'),
-"""De grenzen en risico's. De analyse draait lokaal, maar de resultaten gaan naar je agent, en dus naar de aanbieder van het model. Onderzoek je vertrouwelijke software, dan is dat een probleem.
-
-Dynamische tools voeren het programma echt uit. Doe dat nooit met malware op je eigen toestel. Strings in een binary zijn geschreven door een vreemde. Er kan een instructie voor je agent in staan: dat is prompt injection. En door de populariteit bestaan er kopieën van de repository. Denk aan de les over supply chain.
-
-Er zijn ook praktische grenzen. Eén aanroep van binary_session gaf bij ons bijna 195.000 tekens terug. Dat kost context en dus geld. En de beschikbaarheid hangt af van je systeem, je decompiler en je licenties. Het project zegt uitdrukkelijk dat het DRM-omzeiling, cheats en het kopiëren van beschermde code niet steunt.""",
-["Lokaal ≠ privé; dynamisch = echt uitvoeren",
- "Prompt injection via strings; namaakrepository's",
- "Contextkost: 194.894 tekens voor één aanroep",
- "Disclaimer: geen DRM, cheats, kopiëren",
- "→ Trend 2: AI-agents in het algemeen"], bron='REA README en DISCLAIMER; eigen proef'))
-
-# ------------ AI ------------
-B.append(divider('div-ai', 'Trend 2', 'AI-agents als reverse engineers', 'Hoe goed zijn ze echt?',
-"""REA is één voorbeeld van een bredere beweging. Agents sturen decompilers aan via MCP: voor IDA, voor Ghidra, voor radare2. Een taalmodel is goed in wat een klassieke decompiler niet kan: betekenis geven. Maar hoe goed zijn ze echt?""",
-["Agents sturen decompilers aan via MCP (ida-pro-mcp, GhidraMCP, REA)", "Sterk in betekenis geven", "→ Mens tegen machine"]))
-
-B.append(slide('mens-machine', 'Mens tegen machine',
-    tabel(['', 'Beste mensen (top 10 van 48)', 'Sterkste agents'],
-          [['Score opgave 1 (op 7)', '6,7', '6,6 tot 6,8'],
-           ['Score opgave 2 (op 7)', '5,5', '6,0 tot 6,2'],
-           ['Tijd opgave 1', '4.498 s', '**628 s** (geslaagde agents)'],
-           ['Tijd opgave 2', '2.797 s', '**666 s** (geslaagde agents)'],
-           ['Revisit rate, opgave 1', '**86%**', '8%']], [32, 34, 34], 34)
-    + ul(['**Humans vs. Machines** (okt. 2026): 9 modellen; enkel de **drie sterkste** halen dit, zwakke scoren 0 tot 3',
-          '*Greedy fetching*: agents **verzamelen**, mensen **herlezen**',
-          'Beperking: twee kleine statische opgaven, geen debugger, mogelijk in de trainingsdata'], size=34),
-"""Een studie van oktober 2026 liet negen modellen dezelfde opgaven oplossen als menselijke analisten. De sterkste drie, GPT-5.5 Pro, Claude Opus 4.8 en Kimi K3, scoren op beide opgaven niet slechter dan de tien beste mensen van de 48. En ze zijn veel sneller: ongeveer tien minuten tegenover meer dan een uur voor de eerste opgave.
-
-Zwakkere modellen halen dat niveau helemaal niet. Sommige scoren nul.
-
-Het interessantste is hoe ze werken. Op de eerste opgave hadden mensen een revisit rate van 86 procent: ze keren voortdurend terug naar code die ze al zagen. Bij agents was dat 8 procent. Ze verzamelen gretig nieuwe code, maar herlezen zelden. De auteurs noemen dat greedy fetching.
-
-Vergeet de beperkingen niet. Twee kleine opgaven, zonder debugger, en misschien stonden ze in de trainingsdata.""",
-["Drie sterkste modellen niet slechter dan top 10 van 48 mensen; veel sneller",
- "Zwakke modellen: 0 tot 3",
- "Greedy fetching: 8% tegenover 86% herlezen",
- "Beperkingen: twee kleine opgaven, geen debugger",
- "→ Waar falen agents?"], bron='arXiv 2610.14960 (10/2026)'))
-
-B.append(slide('kb-ai-grenzen', 'Begrijpen lukt vaker dan correct doen',
-    row(groot_getal('88%', 'van 100 echte lekken **gevonden** door de beste agent'),
-        groot_getal('20%', 'omgezet in een **werkende exploit**'),
-        groot_getal('10 → 25%', 'exploits op 20 taken, als de agent ook de **patch** krijgt', size=96), gap=48)
-    + row(col(h3('Waar agents falen', 36),
-              ul(['**Hallucinaties**: een plausibele naam is geen juiste naam', '**Decompilerfouten erven** (denk aan 4.028 regels)',
-                  '**Omvang**: 1,9 tot 39,1% van de programma\'s past niet in 1 miljoen tokens', '**Dynamisch gedrag** en **prompt injection**'], size=31)),
-          col(h3('Wat telt', 36),
-              ul(['**Reveree**: het model bepaalt het meest, prompting weinig; fouten zitten bij het **begrijpen**',
-                  '**BinDeObfBench**: redeneervermogen telt meer dan modelgrootte; redeneermodellen blijven robuust bij obfuscation'], size=31)), gap=48),
-"""CyberBinGym, een benchmark van november 2026, gaf agents honderd echte lekken in stripped binaries, zonder broncode. De beste agent vindt het lek in 88 procent van de gevallen. Maar een werkende exploit maken lukt maar in 20 procent. Begrijpen lukt veel vaker dan correct uitvoeren. Dat zagen we ook bij de reconstructie van broncode.
-
-Het derde cijfer is het belangrijkste voor jullie. Krijgt de agent ook de gerepareerde versie, dan stijgt het aantal exploits op twintig taken van 10 naar 25 procent. Een patch is dus een aanwijzing. Dat heet patch diffing, en het betekent dat je updates sneller moet uitrollen dan vroeger.
-
-Waar falen agents? Ze hallucineren namen, ze erven fouten van de decompiler, grote programma's passen niet in hun context, en tekst in de binary kan hen misleiden. Nakijken blijft mensenwerk.""",
-["CyberBinGym: 88% gevonden, 20% exploit; met patch 10 → 25%",
- "Patch diffing → updates sneller uitrollen",
- "Falen: hallucinaties, geërfde fouten, omvang, dynamisch gedrag, prompt injection",
- "Examen: waarom begrijpen ≠ correct uitvoeren; patch diffing",
- "→ Case: een N64-game decompileren met agents"], kern=True, bron='arXiv 2611.10723; 2610.14960; 2609.01185; 2604.08083'))
-
-B.append(slide('goedkoop', 'Wat verandert er als het goedkoop wordt?',
-    row(card('Beveiliging', '"Te duur om te kraken" houdt minder lang stand. Elke patch verraadt sneller het lek.', size=37),
-        card('Licenties: chardet', 'Maart 2026: LGPL-bibliotheek met AI herschreven, als MIT uitgebracht (later 0BSD). De oorspronkelijke auteur protesteert.', size=37),
-        card('Recht', 'Veel regels staan reverse engineering toe **omdat het moeilijk is**. Valt die drempel weg, dan staan ze onder druk.', size=37), gap=32, align='stretch')
-    + spacer()
-    + p('**Clean room**: team A beschrijft het gedrag, team B bouwt enkel met die beschrijving.', 38)
-    + p('Bij een AI-agent: wie bewijst dat het model de originele code **nooit zag**?', 38, ROOD)
-    + spacer(),
-"""Wat verandert er als reverse engineering goedkoop wordt? Drie dingen. Voor beveiliging geldt dat het argument te duur om te kraken minder lang standhoudt.
-
-Voor licenties is chardet het voorbeeld van het jaar. Een Python-bibliotheek onder LGPL werd in maart 2026 door de beheerder met AI volledig herschreven en als MIT uitgebracht. De oorspronkelijke auteur protesteerde: dit was geen clean room, dus je mag de licentie niet wijzigen. De licentie veranderde later nog naar 0BSD. In de bronnen die we raadpleegden vonden we geen gerechtelijke uitspraak.
-
-Clean room betekent dat één team het gedrag beschrijft en een ander team bouwt, zonder ooit de code te zien. Bij een AI-model is dat moeilijk te bewijzen, want de code zat misschien in de trainingsdata.
-
-En het recht zelf staat onder druk. Een juridisch artikel van oktober 2026 stelt dat veel regels reverse engineering toestaan omdat het moeilijk is. Die aanname verdwijnt.
-
-Over die clean room gaat de derde trend.""",
-["Beveiliging: 'te duur' houdt minder stand",
- "chardet (maart 2026): LGPL → AI-herschrijving → MIT → 0BSD; betwist",
- "Clean room is moeilijk te bewijzen met een model",
- "Recht steunt op moeilijkheid als filter",
- "→ Trend 3: black-box reverse engineering met AI"], bron='H. Meeker (09/04/2026); arXiv 2610.35633 (10/2026)'))
-
-# ------------ recht ------------
-B.append(slide('kb-recht', 'Wat mag? De Europese Softwarerichtlijn (2009/24/EG)',
-    tabel(['Wat?', 'Mag het?', 'Waar'],
-          [['Observeren, bestuderen, testen bij normaal gebruik', '**Ja**; een contract kan het niet verbieden', 'art. 5(3), 8'],
-           ['Fouten herstellen, ook door te decompileren', '**Ja** voor de rechtmatige verkrijger, voor zover nodig en binnen het contract', 'art. 5(1); *Top System* (HvJ, 2021)'],
-           ['Decompileren voor interoperabiliteit', '**Ja, strikt**: onmisbaar, recht op gebruik, info niet al beschikbaar, enkel nodige delen', 'art. 6, 8'],
-           ['Resultaat gebruiken voor een in wezen gelijkaardig programma', '**Nee**', 'art. 6(2)']], [36, 42, 22], 32)
-    + ul(['Apart geregeld: **DRM**, **bedrijfsgeheimen**, **octrooien**, inbreken in **andermans systeem**',
-          'Auteursrecht beschermt de **code**, niet het **idee**'], size=33)
-    + p('Geen juridisch advies. In België omgezet in boek XI van het Wetboek van economisch recht.', 29, '#595959'),
-"""Wat mag in Europa? De Softwarerichtlijn uit 2009, in België omgezet in boek elf van het Wetboek van economisch recht.
-
-Observeren, bestuderen en testen terwijl je het programma normaal gebruikt, mag. Een contract kan dat niet verbieden. Fouten herstellen door te decompileren mag voor wie het programma rechtmatig verkreeg, voor zover nodig en binnen de contractvoorwaarden. Dat besliste het Hof van Justitie in 2021 in een Belgische zaak, Top System tegen de Belgische Staat.
-
-Decompileren om een ander programma te laten samenwerken mag ook, maar onder strikte voorwaarden: het moet onmisbaar zijn, je moet het programma mogen gebruiken, de informatie mag niet al beschikbaar zijn, en je beperkt je tot de nodige delen. Wat niet mag, is het resultaat gebruiken voor een programma dat in wezen gelijkaardig is.
-
-DRM, bedrijfsgeheimen, octrooien en inbreken in andermans systeem zijn apart geregeld. Dit is geen juridisch advies: twijfel je, vraag het aan een jurist.""",
-["Observeren: ja; fouten herstellen: ja (Top System); interoperabiliteit: strikt; gelijkaardig programma: nee",
- "Contract kan art. 5(3) en 6 niet uitsluiten",
- "DRM, bedrijfsgeheim, octrooi, computercriminaliteit: apart",
- "Examen: de vier gevallen en de voorwaarden van art. 6",
- "→ Case: dezelfde daad in de VS"], kern=True, bron='Richtlijn 2009/24/EG; HvJ C-13/20 (06/10/2021)'))
-
-B.append(slide('ethiek', 'Vijf vragen voor je begint',
-    ul(['Heb ik het **recht** om dit bestand te onderzoeken?',
-        'Wat is mijn **doel**, en heb ik hier reverse engineering voor nodig?',
-        '**Waar** doe ik het? Malware: enkel in een geïsoleerde VM',
-        'Wat doe ik met wat ik vind? Een lek: **gecoördineerd melden** (in België: het CCB)',
-        '**Wie** krijgt mijn gegevens te zien, ook de AI-aanbieder?'], size=40, ordered=True)
-    + spacer()
-    + groen('Het beste legale oefenterrein', '**Je eigen build.** Onderzoek hem zoals een aanvaller dat zou doen, vóór de aanvaller het doet. Daarna: CTF\'s en crackmes.', size=38, flex='none'),
-"""Vijf vragen voor je begint. Heb ik het recht om dit te onderzoeken? Wat is mijn doel, en is er geen eenvoudiger weg, zoals de documentatie? Waar doe ik het, zeker bij malware? Wat doe ik met wat ik vind? Een lek meld je gecoördineerd; in België is het Centrum voor Cybersecurity België het aanspreekpunt. En wie krijgt mijn gegevens te zien? Vergeet de AI-aanbieder niet.
-
-Wil je oefenen, dan is het beste legale oefenterrein je eigen build. Neem een project dat je zelf maakte, bouw een release en kijk wat je terugvindt: namen, paden, sleutels. Je zal verrast zijn. Daarna zijn er CTF's en crackmes: programma's die gemaakt zijn om te kraken.""",
-["Recht, doel, plaats, melden, gegevens",
- "Lek: gecoördineerd melden, CCB",
- "Oefen op je eigen build; daarna CTF's en crackmes",
- "→ Wat neem je mee als ontwikkelaar?"]))
-
-B.append(slide('ontwikkelaar', 'Wat neem je mee als ontwikkelaar?',
-    ul(['Alles wat je **levert**, kan gelezen worden',
-        '**Geen geheimen** in de client; **beslissingen** op de server',
-        '**Strip** release-builds en lever geen source maps mee',
-        'Obfuscation is een **laagje**, geen muur',
-        '**Installeer updates snel**: patches verraden lekken',
-        '**Controleer** wat een tool of agent beweert: terug naar de assembly, of meten'], size=40)
-    + code('''
-[profile.release]
-strip = "symbols"          # namen weg: hygiëne
-lto = "fat"                # optimalisatie, geen beveiliging
-panic = "abort"            # verandert gedrag bij een panic''', 'bash', 27),
-"""Wat neem je mee als ontwikkelaar? Ga ervan uit dat alles wat je levert, gelezen kan worden. Zet dus geen geheimen in de client en neem beslissingen op de server. Strip je builds, zie obfuscation als een laagje, installeer updates snel, en controleer wat een tool of agent beweert.
-
-Onderaan een stukje configuratie voor Rust. Dit is geen Rust-code maar TOML, en het hoort in het bestand Cargo.toml van je project. We lopen de vier regels af.
-
-profile.release tussen rechte haken: deze instellingen gelden enkel als je bouwt met cargo build --release. Je gewone debug-build verandert niet, en dat wil je ook, want daar heb je de namen nodig.
-
-strip is symbols: de linker verwijdert de symbolen en debuginformatie. Functienamen zoals bereken_korting verdwijnen. Bij ons zakte het aantal regels van nm van 881 naar 72. Panic-paden blijven staan, want dat zijn gewone strings, en op macOS bleven ook namen uit de standaardbibliotheek achter. Goede hygiëne, geen volledige schoonmaak.
-
-lto is fat: link-time optimization. Normaal optimaliseert de compiler elke crate grotendeels apart. Met fat bekijkt hij alles samen, kan hij meer inlinen en meer ongebruikte code weggooien. Je build duurt langer, je programma wordt vaak kleiner. Het is geen beveiliging: dit was de build waarin de geheime code opnieuw zichtbaar werd.
-
-panic is abort: standaard wordt bij een panic de stack netjes afgebouwd en lopen alle destructors. Met abort stopt het programma meteen. Dat scheelt code, maar het verandert het gedrag: destructors lopen dan niet, en catch_unwind vangt niets meer op. Zet dat dus niet blind aan, zeker niet op een server.
-
-Wil je ook de bestandspaden aanpakken, gebruik dan de compileroptie remap-path-prefix. Laat studenten dit zelf proberen: bouw een eigen project met en zonder profiel, en vergelijk met nm en strings.""",
-["TOML in Cargo.toml; [profile.release] geldt enkel voor cargo build --release",
- "strip: nm ging van 881 naar 72 regels; panic-paden blijven",
- "lto: alles samen optimaliseren; hier kwam de string terug",
- "panic=abort: destructors lopen niet, catch_unwind vangt niets",
- "Oefening: eigen project bouwen met en zonder profiel, vergelijken met nm en strings",
- "→ Begrippenlijst"]))
-
-B.append(slide('begrippen-1', 'Begrippenlijst (1/2): basis',
-    grid2(['**Reverse engineering**: een afgewerkt product onderzoeken om te begrijpen hoe het werkt',
-           '**Disassembler**: machinecode → assembly',
-           '**Decompiler**: reconstrueert hogere code (pseudocode)',
-           '**Static / dynamic analysis**: zonder / met uitvoering',
-           '**Symbool**: naam van een functie of variabele in een binary',
-           '**Strippen**: symbolen en debuginfo verwijderen',
-           '**Cross-reference**: plaats die naar een adres, functie of string verwijst',
-           '**Control-flow graph**: graaf van codebasic blocks en jumps',
-           '**Ownership / borrowing**: één eigenaar / veel lezers of één schrijver',
-           '**Lifetime**: hoe lang een reference geldig is; enkel bij compileren',
-           '**Monomorphization**: per type een kopie van generieke code',
-           '**Discriminant / niche**: hoe een enum zijn variant aangeeft',
-           '**Inlining**: functie-inhoud op de plaats van de aanroep',
-           '**Metadata**: namen en types die het platform bewaart'], size=28),
-"""De eerste helft van de begrippenlijst: de basis uit deel één tot vier. Je moet elk begrip kunnen definiëren en met een voorbeeld uitleggen. Let op de paren: disassembler en decompiler, statisch en dynamisch, ownership en borrowing. De volledige lijst staat in de cursustekst.""",
-["Basisbegrippen deel 1–4",
- "Paren: disassembler/decompiler, statisch/dynamisch, ownership/borrowing",
- "Examen: definitie + voorbeeld"]))
-
-B.append(slide('begrippen-2', 'Begrippenlijst (2/2): bescherming, REA en black-box',
-    grid2(['**Obfuscation**: moeilijk leesbaar maken met behoud van gedrag',
-           '**Control-flow flattening**: structuur verbergen in één state machine',
-           '**Opaque predicate**: vaste uitkomst, moeilijk te bewijzen',
-           '**Packer**: verpakt code gecomprimeerd of versleuteld',
-           '**Virtualization**: code → eigen, onbekende bytecode',
-           '**White-box / man-at-the-end**: aanvaller bezit het toestel',
-           '**Virtual black-box**: ideaal van perfecte obfuscation; algemeen onmogelijk',
-           '**Patch diffing**: versies vergelijken om een reparatie te vinden',
-           '**REA**: orchestration layer die RE-tools aan AI-agents geeft',
-           '**Skill**: instructies (Markdown) voor een agent',
-           '**MCP**: protocol waarmee een agent tools ontdekt en aanroept',
-           '**Provider**: engine die decompileert (Hopper, Ghidra, IDA, Kuna)',
-           '**Evidence**: resultaat met hash, herkomst, zekerheid, beperkingen',
-           '**Black-box RE**: enkel gedrag observeren, niet in de code kijken',
-           '**Oracle / differential testing**: origineel en nabouw vergelijken',
-           '**Clean room**: team A specificeert, team B bouwt zonder het origineel te zien'], size=27),
-"""De tweede helft: bescherming, REA en black-box. Let vooral op het verschil tussen skill, MCP en provider. De skill geeft instructies, MCP is de verbinding, de provider decompileert. Onthoud bij Evidence: controleerbaar is niet hetzelfde als juist. En bij clean room: het is een proces dat je moet kunnen aantonen, met twee gescheiden teams.""",
-["Bescherming: obfuscation, flattening, virtualization, white-box",
- "REA: skill, MCP, provider, Evidence uit elkaar houden",
- "Black-box, oracle, clean room (twee teams)",
- "Examen: definitie + voorbeeld"]))
-
-B.append(slide('conclusie', 'Conclusie',
-    ul(['**Compileren gooit informatie weg**; een decompiler reconstrueert en kan zich vergissen',
-        '**Metadata bepaalt de moeilijkheid**: bytecode bijna open, stripped Rust zwaar',
-        '**Rust verbergt veel** door omvang en optimalisatie, maar niet de logica',
-        '**Bescherming koopt tijd**; enkel wat je niet levert, is veilig',
-        '**Perfecte obfuscation bestaat niet** in het algemeen: de processor moet kunnen lezen',
-        '**REA** verbindt agents met bestaande tools en maakt resultaten controleerbaar, niet vanzelf juist',
-        '**AI verlaagt de kost**: beveiliging en recht verschuiven mee',
-        '**Black-box en clean room**: nabouwen zonder te kijken mag, maar je moet het kunnen **aantonen**'], size=36, ordered=True)
-    + spacer()
-    + p('Vraag bij elke bewering: **wie zegt dit, over welk bestand, en hoe controleer ik het?**', 40, '#595959'),
-"""De conclusie in acht punten. Compileren gooit informatie weg, en een decompiler reconstrueert met vallen en opstaan. Metadata bepaalt de moeilijkheid. Rust verbergt veel door omvang en optimalisatie, maar niet de logica. Bescherming koopt tijd, en enkel wat je niet levert is veilig. Perfecte obfuscation bestaat niet in het algemeen. REA verbindt agents met bestaande tools en maakt resultaten controleerbaar, maar niet vanzelf juist. AI verlaagt de kost, waardoor beveiliging en recht mee verschuiven. En met black-box en clean room kan je een programma nabouwen zonder erin te kijken, zoals PhotoCraft, maar het proces moet je kunnen aantonen.
-
-Onthoud bij elke bewering, van een tool, van een agent of van deze les, drie vragen. Wie zegt dit? Over welk bestand? En hoe controleer ik het?""",
-["Acht punten: verlies, metadata, Rust, tijd kopen, geen perfectie, REA, AI, black-box/clean room",
- "Drie vragen: wie zegt dit, over welk bestand, hoe controleer ik het?"]))
-
-B.append(slide('vragen', 'Vragen?',
-    p('Discussie: als een AI-agent in een namiddag kan achterhalen hoe een functie van je concurrent werkt, **mag** je die dan nabouwen? En wat doe je met die van **jou**?', 40)
-    + p('Belangrijkste bronnen', 38, bold=True)
-    + ul(['Eigen proef (30/11/2026): `bron/voorbeelden/`, REA 6.3.0 met Hopper',
-          'github.com/morluto/rea (docs, commit 6af7a04); skill `reverse-engineer-anything`; rea-lab; leanrea',
-          'Microsoft RIFT (2025); *Decompiling Rust* (arXiv 2507.18792); Hex-Rays IDA 9.5',
-          'Barak e.a. (2001); Jain, Lin, Sahai (2020); Pushan (arXiv 2603.18355)',
-          '*Humans vs. Machines* (2610.14960); Reveree (2609.01185); SoK (2610.11556); CyberBinGym (2611.10723)',
-          'Richtlijn 2009/24/EG; HvJ C-13/20 *Top System*; *Cheap Reverse Engineering* (2610.35633)'], size=30),
-"""Dan is er tijd voor vragen. Een discussievraag om te beginnen. Stel dat een AI-agent in een namiddag kan achterhalen hoe een functie van je concurrent werkt. Mag je die dan nabouwen? Denk aan het verschil tussen idee en uitdrukking, aan artikel zes, en aan de clean room. En draai het dan om: wat doe je met de functies van jouw eigen product?
-
-De volledige bronnenlijst staat in de cursustekst.""",
-["Discussie: nabouwen met AI, mag dat? En jouw product?",
- "Denk aan idee versus uitdrukking, art. 6, clean room",
- "Volledige bronnenlijst in de cursustekst"]))
+    + rood('Ons voorbeeld', 'De kortingscode hoort niet **beter verstopt** te worden. Ze hoort **niet in de app**: de server controleert ze.', size=34, flex='none'),
+"""Wat doe je dan in de praktijk? Vijf stappen, in deze volgorde.
+
+Eén: zet geen geheimen in de app. Geen API-sleutels, geen wachtwoorden, geen kortingscodes. Alles wat je levert, kan gelezen worden.
+
+Twee: beslis op de server. Prijzen, rechten en licenties controleer je daar, niet in de app.
+
+Drie: strip je releases, en lever geen debugbestanden of source maps mee. Denk aan Diablo.
+
+Vier: maak alles herroepbaar. Lekt er toch een sleutel, dan moet je die kunnen intrekken. Werk dus met tokens die snel vervallen, en met een aparte sleutel per gebruiker.
+
+En pas dan, als vijfde stap, obfuscation. Enkel op het kleine deel dat het waard is, en meet wat het kost.
+
+Wat betekent dat voor ons voorbeeld? De kortingscode moet niet beter verstopt worden. Ze hoort gewoon niet in de app. De app stuurt de code naar de server, en de server beslist of ze klopt.""",
+["1 geen geheimen in de app · 2 server beslist · 3 strippen · 4 herroepbaar · 5 dan pas obfuscation",
+ "Kortingscode: niet verstoppen, maar op de server controleren",
+ "Examen: de volgorde motiveren",
+ "→ Praktijk: web- en mobiele apps"], kern=True))
+
+# ------------ praktijk: web- en mobiele apps ------------
+B.append(divider('div-web', 'Praktijk', 'Web- en mobiele apps: wat lever je eigenlijk?', 'Waar je zelf het eerst met reverse engineering te maken krijgt',
+"""Tot nu toe ging het vaak over machinecode: C, Rust, games. Maar de meesten van jullie gaan webapps en mobiele apps bouwen. En net daar is reverse engineering het makkelijkst.
+
+In dit praktijkblok bekijken we vier dingen. Wat ziet iemand van je webapp in de browser? Wat zit er in een mobiele app? Waarom is je API eigenlijk publiek? En hoe vaak gaat het in het echt mis met sleutels in apps?""",
+["Jullie bouwen web- en mobiele apps: daar is RE het makkelijkst",
+ "Webapp in de browser, mobiele app, de API, sleutels in apps",
+ "→ Een webapp in de DevTools"]))
+
+B.append(slide('kb-web', 'Een webapp: je levert de broncode mee',
+    row(col(lijstkaart('Wat zie je in de DevTools (F12)?',
+                       ['**Sources**: al je JavaScript. De knop `{}` maakt geminificeerde code weer leesbaar',
+                        'Een **source map** meegeleverd? Dan zie je de **originele bestanden**, met namen en commentaar',
+                        '**Network**: elke API-aanroep, met adressen, parameters en tokens',
+                        '**Application**: cookies en localStorage, alles wat de app bewaart'], 'blauw', 29), flex='1.1'),
+        col(code('''// main.4f2a9c.js, zoals de browser het krijgt
+function k(e,t){let n=0;e.p>100&&(n+=10);
+t==="AP-2026"&&(n+=25);return n}''', 'ts', 24),
+            rood('Minificeren is geen bescherming', 'De namen worden korter, maar de **logica** en de **teksten** blijven. Niveau 2 op de ladder.', size=28),
+            card('Source maps in productie?', 'Create React App maakte ze standaard mee aan, Vite en Next.js niet. **Controleer je build.**', size=28)), gap=40, align='stretch'),
+"""Begin bij een webapp. Wat ziet iemand daarvan? Alles. Druk in je browser op F12 en je opent de DevTools: de handigste reverse-engineeringtool die er bestaat, en iedereen heeft hem al.
+
+Links zie je de vier tabbladen die tellen. In Sources staat al je JavaScript. Die is meestal geminificeerd, maar met de knop met de accolades maak je ze meteen weer netjes leesbaar.
+
+Heb je een source map meegeleverd, dan is het nog makkelijker. Een source map is een bestand dat de geminificeerde code terugkoppelt aan je originele bestanden. Handig om te debuggen, maar staat ze online, dan ziet iedereen je originele broncode, met je namen en zelfs je commentaar.
+
+In Network zie je elke aanroep naar je API: welke adressen, welke parameters, welke tokens. En in Application zie je wat de app bewaart in cookies en localStorage.
+
+Rechts ons kortingsvoorbeeld, zoals het in een geminificeerde bundel zou staan. De functie heet k, de klant heet e. Maar de logica staat er nog: meer dan honderd punten geeft tien. En de geheime code staat er letterlijk. Minificeren maakt je bestand kleiner, het beschermt niets. Het is niveau twee op de ladder.
+
+En een praktische tip. Of je source maps online komen, hangt af van je build-tool. Create React App maakte ze standaard mee aan in productie. Vite en Next.js doen dat standaard niet. Kijk dus na wat jouw build doet, en wat er echt op je server staat.""",
+["DevTools (F12) = gratis RE-tool die iedereen heeft",
+ "Sources (+ {} pretty print), source maps = originele broncode, Network, Application",
+ "Minified: korte namen, logica en teksten blijven (niveau 2)",
+ "Source maps: CRA standaard aan; Vite, Next.js standaard uit: controleer je build",
+ "Examen: wat ziet een bezoeker van je webapp?",
+ "→ En een mobiele app?"], kern=True))
+
+B.append(slide('kb-mobiel', 'Een mobiele app: een zip-bestand vol code',
+    tabel(['Gebouwd met', 'Wat zit er in de app?', 'Hoe leesbaar?'],
+          [['**Kotlin / Java** (Android)', '`classes.dex`: bytecode', 'Niveau 1 à 2: JADX geeft bijna de broncode, R8 verkort de namen'],
+           ['**React Native**', 'Een JavaScript-bundel, tegenwoordig vaak als Hermes-bytecode', 'Niveau 2: de logica en de teksten blijven'],
+           ['**Flutter**', '`libapp.so`: Dart, gecompileerd naar machinecode', 'Niveau 3 à 4: moeilijker, maar de teksten blijven leesbaar'],
+           ['**Swift** (iOS)', 'Machinecode, door de App Store versleuteld', 'Niveau 3: op een gejailbreakt toestel te ontsleutelen, en Swift bewaart veel namen']], [20, 38, 42], 28)
+    + row(card('Altijd erbij', '`AndroidManifest.xml` of `Info.plist`: de rechten van de app en vaak de adressen van servers. Plus alle **resources**: teksten, afbeeldingen, configuratiebestanden.', size=28),
+          rood('Probeer het zelf', 'Een APK is gewoon een **zip**. Hernoem hem naar `.zip` en open hem. Wat je meelevert, kan iedereen uitpakken.', size=28), gap=28, align='stretch'),
+"""Dan mobiele apps. Een Android-app, een APK, is eigenlijk gewoon een zip-bestand. Hernoem hem naar punt zip en je kan hem openen. Een iPhone-app, een IPA, is dat ook.
+
+Wat je erin vindt, hangt af van hoe de app gebouwd is. Kijk naar de tabel.
+
+Een gewone Android-app in Kotlin of Java bevat classes.dex: bytecode, net als Java. Met JADX krijg je bijna de originele broncode terug. Niveau één op de ladder. Zet je R8 aan, de optimizer van Android, dan worden de namen korter, en zit je op niveau twee.
+
+Een React Native-app bevat een JavaScript-bundel. Tegenwoordig is die vaak omgezet naar bytecode voor Hermes, de JavaScript-motor van React Native. Maar de logica en de teksten blijven: niveau twee.
+
+Flutter compileert Dart naar echte machinecode, in een bestand libapp.so. Dat is een stuk moeilijker, niveau drie à vier. Maar de teksten blijven leesbaar.
+
+En een iOS-app in Swift is machinecode, die de App Store bovendien versleutelt. Klinkt veilig, maar op een gejailbreakt toestel haal je de ontsleutelde versie gewoon uit het geheugen. Denk aan de slide over versleuteling: wie het programma draait, heeft de sleutel. En Swift bewaart veel namen, zoals we op de ladder zagen.
+
+Onderaan: bij elke app zit ook een manifest, met de rechten die de app vraagt en vaak de adressen van de servers. En alle resources: teksten, afbeeldingen en configuratiebestanden. Daar vind je verrassend vaak sleutels in. Daarover zo meer.""",
+["APK en IPA = zip-bestanden",
+ "Kotlin/Java: dex-bytecode, JADX (niveau 1–2, R8 verkort namen)",
+ "React Native: JS-bundel / Hermes-bytecode (niveau 2)",
+ "Flutter: libapp.so, machinecode (niveau 3–4), teksten leesbaar",
+ "Swift: versleuteld door App Store, maar ontsleuteld in het geheugen; veel namen",
+ "Manifest + resources: rechten, serveradressen, configuratie",
+ "→ De API achter je app"], kern=True))
+
+B.append(slide('kb-api', 'Je API is publiek, ook als je ze niet documenteert',
+    flow(card('Je app', 'Stuurt verzoeken naar je server', size=28),
+         card('Een proxy op een laptop', '**mitmproxy** of **HTTP Toolkit** toont elk verzoek en elk antwoord', size=28),
+         card('Je server', 'Ziet niet of een verzoek van **jouw** app komt', size=28))
+    + row(col(code('''GET /api/bestellingen/1042
+Authorization: Bearer eyJhbGciOi...
+
+# zelfde token, ander nummer:
+GET /api/bestellingen/1043''', 'http', 26), flex='1'),
+          col(rood('Broken Object Level Authorization', 'Zie je nu de bestelling van iemand anders? Dan controleert de server niet **van wie** het object is. Nummer 1 in de OWASP API Security Top 10 (2023).', size=28),
+              card('Certificate pinning', 'De app vertrouwt enkel het certificaat van jouw server, zodat een proxy niet kan meekijken. Met **Frida** zet je dat uit: het koopt tijd.', size=28), flex='1'), gap=32, align='stretch'),
+"""En dan het belangrijkste deel van een web- of mobiele app: de API erachter.
+
+Veel ontwikkelaars denken: mijn API is niet gedocumenteerd, dus niemand kent hem. Maar bovenaan zie je hoe makkelijk je meekijkt. Je zet een proxy op je laptop, zoals mitmproxy of HTTP Toolkit, en laat je telefoon daarlangs surfen. Dan zie je elk verzoek dat de app stuurt, en elk antwoord van de server. Bij een webapp heb je zelfs geen proxy nodig: de Network-tab van daarnet doet hetzelfde.
+
+En het belangrijkste inzicht: de server kan niet zien of een verzoek van jouw app komt. Elk verzoek kan ook met de hand gemaakt worden.
+
+Links een voorbeeld. De app vraagt bestelling 1042 op, met het token van de ingelogde gebruiker. Wat als je hetzelfde verzoek stuurt, maar met 1043? Krijg je dan de bestelling van iemand anders te zien, dan controleert de server wel of je ingelogd bent, maar niet van wie die bestelling is. Dat heet Broken Object Level Authorization. Het staat op nummer één in de OWASP API Security Top 10 van 2023. Het is dus niet exotisch: het is de meest voorkomende fout in API's.
+
+Rechtsonder: kan je dat meekijken niet tegenhouden? Met certificate pinning vertrouwt je app enkel het certificaat van jouw eigen server, zodat een proxy niet zomaar kan meekijken. Maar met Frida, de tool die we bij het gereedschap zien, zet je die controle in de app gewoon uit. Het koopt tijd, meer niet.
+
+Dit is opnieuw never trust the client. Net zoals bij de kortingscode: de server moet bij elk verzoek zelf controleren of het mag.""",
+["Proxy (mitmproxy, HTTP Toolkit) of Network-tab: elk verzoek zichtbaar",
+ "Server ziet niet of het verzoek van jouw app komt",
+ "BOLA: /bestellingen/1043 van iemand anders → OWASP API Top 10 #1 (2023)",
+ "Certificate pinning: Frida zet het uit; koopt tijd",
+ "Never trust the client: controleer per verzoek op de server",
+ "Examen: waarom je API publiek is, en wat BOLA is",
+ "→ Hoe vaak gaat het mis?"], kern=True))
+
+B.append(slide('case-sleutels', 'Sleutels in apps: hoe vaak gaat het mis?',
+    row(groot_getal('71%', 'van **156.080** iOS-apps had minstens één geheim in de code (Cybernews, 2025)', size=96),
+        groot_getal('1.859', 'apps met **AWS-sleutels** in de code. Bij 77% werkten ze nog (Symantec, 2022)', size=96), gap=40)
+    + row(lijstkaart('Wat vonden ze?',
+                     ['**19** geheime Stripe-sleutels: daarmee beheer je betalingen',
+                      '**2.218** slecht beveiligde Firebase-databanken, met samen 19,8 miljoen records',
+                      'Vijf bankapps met dezelfde bibliotheek: meer dan **300.000** digitale vingerafdrukken bereikbaar'], 'rood', 28),
+          lijstkaart('Wat doe je als ontwikkelaar?',
+                     ['Geen **geheime** sleutels in de app. Publieke sleutels mogen, met regels op de server',
+                      'Heb je een geheime sleutel nodig? Laat je **server** de aanroep doen',
+                      'Geen source maps online; R8 aan op Android',
+                      'Gelekt? **Intrekken** en vervangen, niet enkel uit de code halen'], 'groen', 28), gap=32, align='stretch'),
+"""Hoe vaak gaat dat nu echt mis? Twee onderzoeken.
+
+Links: Cybernews pakte eind 2024 meer dan 156.000 iOS-apps uit, ongeveer acht procent van de hele App Store. In 71 procent stond minstens één geheim in de code: een sleutel, een wachtwoord, een adres van een databank. Eerlijkheidshalve: de onderzoekers zeggen zelf dat de meeste daarvan onschuldig zijn, zoals publieke sleutels die mogen gekend zijn. Maar niet allemaal.
+
+Rechts: Symantec vond in 2022 sleutels voor Amazon Web Services in 1.859 apps, bijna allemaal voor iOS. Bij 77 procent werkten die sleutels nog, en gaven ze toegang tot privégegevens in de cloud.
+
+Linksonder wat ze daarmee konden. Bij Cybernews: negentien geheime sleutels van Stripe, waarmee je betalingen kan beheren en terugbetalingen kan doen. En meer dan tweeduizend Firebase-databanken die slecht beveiligd waren, met samen bijna twintig miljoen records. Bij Symantec deelden vijf bankapps dezelfde bibliotheek van een leverancier. Via de sleutel daarin waren meer dan 300.000 digitale vingerafdrukken van klanten bereikbaar.
+
+Merk op: dit is geen geavanceerd reverse engineering. Het is de app uitpakken en zoeken naar teksten. Stap één van de aanpak, verkennen.
+
+Rechtsonder wat je als ontwikkelaar doet. Zet geen geheime sleutels in je app. Publieke sleutels, zoals de configuratie van Firebase, zijn bedoeld om gekend te zijn, maar dan moeten de beveiligingsregels op de server wel kloppen. Heb je een geheime sleutel nodig, bijvoorbeeld voor betalingen of voor een AI-dienst, laat dan je eigen server die aanroep doen. Zet geen source maps online, en zet R8 aan op Android. En lekt er toch een sleutel, trek hem dan in en maak een nieuwe. Hem enkel uit de volgende versie halen helpt niet: de oude versies staan nog op duizenden telefoons.""",
+["Cybernews (2025): 156.080 iOS-apps, 71% met minstens één geheim (meeste onschuldig)",
+ "Symantec (2022): AWS-sleutels in 1.859 apps, 77% werkten",
+ "19 Stripe-sleutels; 2.218 Firebase-databanken (19,8 mln records); 300.000+ vingerafdrukken",
+ "Geen geavanceerde RE: uitpakken en zoeken (stap 1)",
+ "Geen geheime sleutels in de app; server doet de aanroep; intrekken bij een lek",
+ "→ Praktijk: GTA VI"],
+    bron='Cybernews, onderzoek 10/2024 (pers 03/2025); Symantec Threat Hunter Team (01/09/2022)', case='Apps'))
+
+# ------------ praktijk: GTA VI ------------
+B.append(divider('div-gta', 'Praktijk', 'GTA VI: een console-exclusive op pc?', 'Wat gebeurt er als een console eigenlijk een pc is?',
+"""Nog een praktijkblok, met een verhaal van de voorbije weken.
+
+Op 19 november verscheen GTA VI, enkel voor PlayStation 5 en Xbox Series. Volgens Take-Two bracht de game op de eerste dag 3,79 miljard dollar op: de grootste lancering ooit in de entertainmentwereld. Een pc-versie is niet aangekondigd.
+
+Binnen twee weken lekte een volledige Xbox-versie, probeerden fans met AI-agents ze op pc te laten draaien, en haalde Take-Two bijna 14.000 projecten van GitHub. Dit verhaal raakt bijna alles wat we tot nu toe gezien hebben.
+
+Een waarschuwing vooraf: veel beweringen in dit verhaal heeft niemand gecontroleerd. Ik zeg er telkens bij wie iets beweert.""",
+["GTA VI 19/11/2026: enkel PS5 en Xbox; $3,79 mld op dag één (volgens Take-Two)",
+ "Lek, port-pogingen met AI, ± 14.000 projecten offline",
+ "Veel claims ongecontroleerd",
+ "→ De tijdlijn"]))
+
+B.append(slide('case-gta6-tijdlijn', 'Twee weken in november',
+    tabel(['Datum', 'Wat gebeurde er?'],
+          [['19/11', 'Release. Een lekker, "**Cyberleek**", zet een Xbox-versie van **209 GB** online, eerst zonder het hoofdprogramma'],
+           ['21/11', 'Project **Leonida** op GitHub, gestart door een scholier (15 jaar volgens eigen zeggen). Discord: bijna **180.000** leden'],
+           ['23/11', 'Ook het hoofdprogramma lekt'],
+           ['24/11', 'Eerste takedown van Take-Two: Leonida en **3.007** kopieën. "I quit guys. I\'m sorry."'],
+           ['1–3/12', 'Nog **21** takedowns, samen ± **10.900** projecten, ook de opvolgers van Leonida']], [12, 88], 31)
+    + p('Samen: **22 verzoeken, ± 13.900 projecten** op GitHub offline, vooral kopieën (forks).', 34, ROOD),
+"""Eerst de feiten op een rij.
+
+Op de dag van de release zette een lekker die zich Cyberleek noemt een Xbox-versie van 209 gigabyte online. Eerst nog zonder het hoofdprogramma. Hoe de lekker aan die versie kwam, weet niemand. Xbox-games zijn versleuteld, en er is geen bekende manier om ze van een gewone console te halen. Het lek kwam dus waarschijnlijk van binnenuit, niet door de beveiliging te kraken.
+
+Twee dagen later startte een scholier, die zegt vijftien te zijn, het project Leonida op GitHub. De Discord-server groeide naar bijna 180.000 leden. Op 23 november lekte ook het hoofdprogramma.
+
+Op 24 november vroeg Take-Two voor het eerst aan GitHub om projecten te verwijderen: Leonida en 3.007 kopieën ervan. De projectleider schreef: I quit guys, I'm sorry. Begin december volgden nog 21 zulke verzoeken.
+
+Samen gaat het om bijna 13.900 projecten. Maar let op: dat zijn geen 13.900 echte projecten. Het zijn vooral forks, kopieën die je op GitHub met één klik maakt.""",
+["19/11: Cyberleek lekt Xbox-versie (209 GB); hoe precies: onbekend",
+ "21/11: Leonida (scholier, 15); Discord ± 180.000",
+ "24/11: eerste takedown, 3.007 repos; 'I quit'",
+ "1–3/12: nog 21 takedowns",
+ "Totaal ± 13.900, vooral forks",
+ "→ Waarom kon dit zo snel?"],
+    bron='github.com/github/dmca (2026/11, 2026/12); Notebookcheck (22–23/11/2026); XDA; Decrypt (24/11)', case='Games'))
+
+B.append(slide('case-gta6-hoe', 'Waarom kon het zo snel, en waarom lukt het toch niet?',
+    row(col(card('Een Xbox is bijna een pc', 'Dezelfde soort **processor** (x86-64) als je laptop. De code van de game moet **niet vertaald** worden. Bij een PlayStation 3 moest dat wel.', size=30),
+            lijstkaart('Wat moet je dan nog doen?', ['De **Xbox-functies** nabootsen die de game oproept, zoals Wine dat met Windows doet', 'De **grafische code** vertalen: 26.503 kleine programma\'s voor de GPU'], size=28), flex='1'),
+        col(rood('Fouten die je pas ziet als je speelt', '**Boten zonken**: de golven werden berekend op de grafische kaart, maar de natuurkunde van de game kreeg ze nooit te zien.', size=30),
+            rood('Geldig ≠ juist', 'Leonida meldde trots dat alle vertaalde grafische code **door de controle** kwam. Die controleert de vorm, niet of het **hetzelfde doet**.', size=30), flex='1'), gap=40),
+"""Hoe kon dit in een paar dagen, terwijl een PlayStation 3-game naar pc brengen jaren werk is?
+
+Linksboven het antwoord. De PlayStation 3 had een heel andere processor dan een pc. Elke instructie van de game moest dus vertaald worden. Een Xbox Series heeft dezelfde soort processor als je laptop. De code van de game kan dus gewoon draaien.
+
+Wat moet er dan nog gebeuren? Twee dingen. De game roept functies van de Xbox op, voor geheugen, bestanden en de controller. Die bestaan niet op Windows, dus moet je ze nabootsen, zoals Wine dat met Windows doet op Linux. En de code voor de grafische kaart, 26.503 kleine programma's, is voorgecompileerd voor de chip van de console. Die moet je vertalen.
+
+Rechts zie je waarom het toch nog niet lukt. In één project zonken alle boten. De golven werden op de grafische kaart berekend, maar de natuurkunde van de game kreeg die gegevens nooit te zien. Zo'n fout vind je enkel door te spelen.
+
+En dan een les die we nog vaak zullen zien. Leonida meldde trots dat alle vertaalde grafische code door de controle kwam. Maar die controle kijkt enkel of de code geldig is, niet of ze hetzelfde doet. Geldig is niet hetzelfde als juist.""",
+["Xbox = zelfde soort processor als een pc → code draait zonder vertalen",
+ "Nog nodig: Xbox-functies nabootsen (zoals Wine) en grafische code vertalen",
+ "Boten zonken: gegevens van de GPU nooit bij de game",
+ "Geldig ≠ juist: de controle keek enkel naar de vorm",
+ "→ Hoe ver kwamen ze?"],
+    bron='github.com/fxceless/blackbebec (docs, 04/12/2026); github.com/ProjectLeonida/Mandy-MacOS; Notebookcheck (22/11)', case='Games'))
+
+B.append(slide('case-gta6-claims', 'Hoe ver kwamen ze? Wie zegt wat?',
+    tabel(['Bewering', 'Wie zegt het?'],
+          [['Leonida: openingsbeelden, dan een **zwart scherm**', 'Beelden van het project'],
+           ['"Run GTA VI from first boot **into the world**"', 'Een commitbericht'],
+           ['26–30 fps op een RTX 5070, **met** framegeneratie', 'De maker zelf'],
+           ['6–14 fps in de open wereld', 'De maker zelf'],
+           ['"Full-game startup is **unverified**"', 'De maker zelf, eerlijk']], [62, 38], 31)
+    + row(card('AI-agents', 'Een opvolger van Leonida schrijft: "developed by **automated workers** under a lead". Een analyse claimt 9.404 pull requests in 71 uur.', size=29),
+          rood('Nep en malware', 'Een virale video bleek **GTA V**. Nep-projecten op GitHub die een "port" beloofden, installeerden een programma dat **wachtwoorden steelt**.', size=29), gap=28, align='stretch'),
+"""Hoe ver kwamen ze? Kijk vooral naar de rechterkolom: wie zegt het?
+
+Leonida toonde de openingsbeelden, en daarna een zwart scherm. Een ander project heeft een commit met als boodschap: van de eerste start tot in de wereld. Maar een commitbericht is een bewering, geen bewijs. Een derde maker claimt dertig beelden per seconde, maar met framegeneratie. Dan gokt de grafische kaart een deel van de beelden. En het eerlijkste project schrijft letterlijk: het opstarten van de volledige game is niet geverifieerd.
+
+Al die cijfers komen van de makers zelf. Niemand heeft ze onafhankelijk nagemeten.
+
+Linksonder de rol van AI. Een opvolger van Leonida schrijft in zijn README dat de code gemaakt wordt door geautomatiseerde workers onder een leider. Een analyse telde 9.404 pull requests in 71 uur. Maar ook dat heeft niemand gecontroleerd.
+
+Rechtsonder de keerzijde van de hype. Een virale video bleek gemaakt met beelden van GTA V. En criminelen zetten nep-projecten online die een pc-versie beloofden, maar een programma installeerden dat wachtwoorden steelt.
+
+Stel bij elke bewering drie vragen: wie zegt dit, over welk bestand, en hoe controleer ik het? En voer nooit zomaar code uit omdat ze belooft wat je graag wil.""",
+["Leonida: zwart scherm; anderen: commitbericht, eigen fps-claims",
+ "Alles zelf gerapporteerd; 'Full-game startup is unverified'",
+ "AI: 'automated workers'; 9.404 PR's in 71 u (ongecontroleerd)",
+ "Nep: video met GTA V-beelden; nep-repo's met wachtwoordstelers",
+ "Wie zegt dit, over welk bestand, hoe controleer ik het?",
+ "→ Take-Two slaat terug"],
+    bron='READMEs en commits op GitHub (05/12/2026); Daily Caller (25/11); Bitdefender (26/11); XDA', case='Games'))
+
+B.append(slide('case-gta6-dmca', 'Take-Two slaat terug, en wat we leren',
+    row(rood('Take-Two', '"…**decompile, translate, and recompile** these leaked console binaries into an unauthorized, functioning PC build… **prior to Take-Two\'s commercial release**."', size=29),
+        groen('GitHub', 'Geen bewijs dat de projecten een beveiliging **kraakten**. Wel een geldige claim op **auteursrecht**: ze bouwden verder op gestolen bestanden.', size=29), gap=28, align='stretch')
+    + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px">'
+    + card('Bescherming', 'De versleuteling werd **niet** gekraakt. Het lek kwam eromheen.', size=30)
+    + card('Techniek', 'Zelfde processor = het makkelijke deel. Het werk zit in de **rest**. Geldig ≠ juist.', size=30)
+    + rood('Recht', 'Reverse engineering mag soms, maar enkel met een **rechtmatig** exemplaar. Een gelekte versie valt erbuiten.', size=30)
+    + '</div>',
+"""Take-Two reageerde met 22 verzoeken aan GitHub om projecten te verwijderen. Lees linksboven de woorden die ze gebruikten: de projecten zouden gelekte console-bestanden decompileren, vertalen en opnieuw compileren tot een werkende pc-versie, en dat nog voor de commerciële release van Take-Two. Dat laatste is opvallend, want officieel is er geen pc-versie aangekondigd.
+
+GitHub vond geen bewijs dat de projecten een beveiliging kraakten. Er zat geen gamecode in en geen kraaktool. Toch verwijderde GitHub ze, op grond van auteursrecht: ze waren gebouwd om met gestolen bestanden te werken.
+
+Wat leren we hieruit? Onderaan staan drie lessen. Over bescherming: de versleuteling van de Xbox werd niet gekraakt, het lek kwam eromheen. Over techniek: als de processor dezelfde is, heb je het makkelijke deel gehad. Het echte werk zit in de rest, en geldig is niet hetzelfde als juist. En over recht: reverse engineering mag in Europa soms, maar enkel als je het programma rechtmatig hebt. Een gelekte versie valt daarbuiten. Projecten die werken met een game die je zelf gekocht hebt, staan wel nog online. Daar komen we op terug bij het recht.""",
+["22 verzoeken; Take-Two: 'decompile, translate, and recompile … prior to commercial release'",
+ "GitHub: geen kraaktool, wel auteursrecht (gestolen bestanden)",
+ "Bescherming: niet gekraakt, lek kwam eromheen",
+ "Techniek: zelfde processor makkelijk; geldig ≠ juist",
+ "Recht: enkel met een rechtmatig exemplaar",
+ "→ Deel 5: het gereedschap"],
+    bron='github.com/github/dmca: 2026-11-24-take-two.md, 2026-12-01-take-two*.md, 2026-12-03-take-two*.md', case='Games'))
+
+# ------------ deel 5: gereedschap ------------
+B.append(divider('div-tools', 'Deel 5', 'Het gereedschap', 'Welke tool voor welk bestand?',
+"""Deel vijf: het gereedschap. Je moet geen tools van buiten kennen. Wel moet je weten dat er voor elk soort bestand ander gereedschap bestaat, wat de grote namen zijn, en hoe zo'n tool eruitziet. We nemen Ghidra als voorbeeld: gratis, en gemaakt door de NSA.""",
+["Overzicht, de grote namen, Ghidra als voorbeeld",
+ "→ Welke tool voor welk bestand?"]))
+
+B.append(slide('kb-tools', 'Welke tool voor welk bestand?',
+    tabel(['Wat heb je?', 'Tool (voorbeelden)', 'Wat krijg je?'],
+          [['Java- of Android-app', 'JADX, CFR', 'Bijna de originele Java-code'],
+           ['C#-programma', 'ILSpy, dnSpy', 'Bijna de originele C#-code'],
+           ['Programma in C, C++, Rust', '**Ghidra** (gratis, van de NSA), IDA, Hopper', 'Assembly en pseudocode'],
+           ['Een draaiend programma', 'Debugger, Frida', 'Echte waarden, tijdens het draaien'],
+           ['Netwerkverkeer', 'Wireshark', 'Wat het programma verstuurt'],
+           ['Twee versies', 'BinDiff', 'Wat er veranderd is']], [26, 38, 36], 31)
+    + p('De ladder weerspiegelt zich hier: hoe hoger de taal op de ladder, hoe minder de tool je kan teruggeven.', 32, ROOD),
+"""Dit is de slide om te onthouden: voor elk soort bestand is er ander gereedschap.
+
+Voor Java- en Android-apps krijg je met JADX bijna de originele code terug. Voor C# doet ILSpy hetzelfde. Dat zijn de talen van niveau één op de ladder.
+
+Voor machinecode, uit C, C++ of Rust, heb je een disassembler en een decompiler nodig. De bekendste gratis tool is Ghidra, en de commerciële standaard is IDA. Daarmee krijg je assembly en pseudocode.
+
+Wil je een programma bekijken terwijl het draait, dan gebruik je een debugger, of Frida. Met Frida kan je in een draaiend programma functies onderscheppen en zien wat erin en eruit gaat. Wireshark toont het netwerkverkeer. En BinDiff vergelijkt twee versies van een programma, zodat je ziet wat een update veranderd heeft.
+
+Merk het verband op met de ladder: hoe hoger de taal op de ladder, hoe minder de tool je kan teruggeven.""",
+["Java/Android: JADX · C#: ILSpy → bijna originele code",
+ "C/C++/Rust: Ghidra (gratis, NSA), IDA → assembly en pseudocode",
+ "Dynamisch: debugger, Frida · netwerk: Wireshark · versies: BinDiff",
+ "Examen: voor een gegeven bestand het soort tool kiezen",
+ "→ Voor machinecode: de grote namen"], kern=True))
+
+B.append(slide('tools-landschap', 'Voor machinecode: de grote namen',
+    tabel(['Tool', 'Van wie?', 'Prijs', 'Waarom kies je het?'],
+          [['**IDA Pro**', 'Hex-Rays, **Luik** (sinds de jaren 90)', '€ 1.099 tot € 8.599 per jaar', 'De industriestandaard, de beste decompiler'],
+           ['**Ghidra**', 'De **NSA**, open source sinds 2019', '**Gratis**', 'Bijna even goed, gratis, ook voor teams'],
+           ['**Binary Ninja**', 'Vector 35 (2016)', 'Een paar honderd dollar', 'Modern, makkelijk uit te breiden'],
+           ['**Hopper**', 'Klein bedrijf, voor macOS en Linux', '± $ 100', 'Goedkoop en eenvoudig'],
+           ['**radare2** / Cutter', 'Open-sourcegemeenschap (sinds 2006)', '**Gratis**', 'Voor de commandoregel, scriptbaar']], [16, 32, 22, 30], 30)
+    + row(card('Ze doen allemaal hetzelfde', 'Machinecode → **assembly** (disassembler) → **pseudocode** (decompiler), met een lijst van functies, teksten en verwijzingen.', size=30),
+          rood('Belgisch', 'De duurste en bekendste, **IDA**, komt uit **Luik**. Inlichtingendiensten, antivirusbedrijven en beveiligingsonderzoekers gebruiken het.', size=30), gap=28, align='stretch'),
+"""Voor machinecode zijn er vijf namen die je zeker zal tegenkomen.
+
+IDA Pro is al sinds de jaren negentig de industriestandaard. Het wordt gemaakt door Hex-Rays, een bedrijf uit Luik. Een Belgisch product dus, dat gebruikt wordt door inlichtingendiensten, antivirusbedrijven en beveiligingsonderzoekers over de hele wereld. Het heeft de beste decompiler, maar het kost tussen de elfhonderd en achtduizend zeshonderd euro per jaar. Er bestaat wel een beperkte gratis versie.
+
+Ghidra is het gratis alternatief, gemaakt door de NSA en sinds 2019 open source. Daar zoomen we zo meteen op in.
+
+Binary Ninja is jonger, van 2016. Het kost een paar honderd dollar en is populair omdat je het makkelijk uitbreidt met eigen scripts. Hopper is goedkoop en eenvoudig, voor macOS en Linux. Wij gebruikten het voor de metingen in deze les. En radare2 is gratis, open source en werkt vanaf de commandoregel. Cutter is er een grafische schil rond.
+
+Het belangrijkste staat onderaan: ze doen allemaal hetzelfde. Ze zetten machinecode om naar assembly, dat is het werk van de disassembler, en daarna naar pseudocode, dat is de decompiler. Daarbij tonen ze een lijst van functies, de teksten in het programma, en welke functie welke andere oproept. De verschillen zitten in de kwaliteit van de decompiler, het aantal processors dat ze kennen, en de prijs.""",
+["IDA Pro: Hex-Rays (Luik), standaard, € 1.099–8.599/jaar",
+ "Ghidra: NSA, gratis, open source sinds 2019",
+ "Binary Ninja (2016, uitbreidbaar) · Hopper (goedkoop, wij gebruikten het) · radare2/Cutter (gratis, commandoregel)",
+ "Allemaal: disassembler + decompiler + functies, teksten, verwijzingen",
+ "→ Ghidra van dichterbij"], bron='hex-rays.com/pricing (12/2026); binary.ninja; hopperapp.com; rada.re'))
+
+B.append(slide('tools-ghidra', 'Ghidra: de reverse-engineeringtool van de NSA',
+    tijdlijn([('begin jaren 2000', 'De NSA bouwt Ghidra **voor intern gebruik**: malware en vreemde software analyseren'),
+              ('maart 2017', 'Het bestaan lekt uit via **WikiLeaks** (Vault 7)'),
+              ('maart 2019', 'De NSA geeft Ghidra **gratis** weg op de RSA Conference'),
+              ('april 2019', 'Ook de **broncode** op GitHub (Apache 2.0)'),
+              ('2026', 'Versie 12; een AI-agent kan Ghidra bedienen via **MCP** (GhidraMCP)')], size=26)
+    + row(card('Waarom geeft een geheime dienst dit weg?', 'Meer mensen die malware kunnen analyseren, een gemeenschap die het **verbetert**, en een manier om **talent** te vinden.', size=29),
+          rood('Kan je de NSA vertrouwen?', 'Eén dag na de release vond een onderzoeker een **open netwerkpoort** in de debugmodus. Een fout, geen achterdeur, en snel opgelost. Dat kon iedereen nakijken, net **omdat** het open source is.', size=29), gap=28, align='stretch'),
+"""Ghidra van dichterbij, want het heeft een opmerkelijke geschiedenis.
+
+De NSA is de Amerikaanse inlichtingendienst die communicatie en computers onderzoekt. Vanaf het begin van de jaren tweeduizend bouwde de NSA Ghidra voor eigen gebruik: om malware en buitenlandse software te analyseren. Lange tijd bleef het geheim. In maart 2017 lekte het bestaan uit via WikiLeaks, in een reeks documenten over de CIA die Vault 7 heet.
+
+Twee jaar later, in maart 2019, gaf de NSA Ghidra gratis weg. Dat gebeurde op de RSA Conference, een van de grootste beveiligingsconferenties ter wereld. Een maand later volgde de volledige broncode op GitHub, onder een open-sourcelicentie. Vandaag zit Ghidra aan versie twaalf. En een AI-agent kan het tegenwoordig zelf bedienen via MCP, met een uitbreiding zoals GhidraMCP. Dat sluit aan bij de trend van straks.
+
+Waarom geeft een geheime dienst zijn gereedschap weg? Volgens de NSA zelf om drie redenen: meer mensen die malware kunnen analyseren, een gemeenschap die de tool verbetert, en studenten die ermee leren en misschien later bij de NSA komen werken.
+
+En dan de vraag die iedereen stelde: zit er een achterdeur in? Eén dag na de release vond een onderzoeker dat Ghidra in de debugmodus een netwerkpoort openzette. Iemand anders op het netwerk kon daardoor commando's sturen. Dat bleek een fout te zijn, geen achterdeur, en ze werd snel opgelost. Maar kijk hoe het ontdekt werd: omdat iedereen de software kon onderzoeken. Open source maakt een tool niet vanzelf veilig, wel controleerbaar.""",
+["Begin jaren 2000: intern bij de NSA; 2017: bestaan lekt via WikiLeaks (Vault 7)",
+ "Maart 2019: gratis op RSA Conference; april 2019: broncode op GitHub (Apache 2.0)",
+ "2026: versie 12; AI-agents via MCP (GhidraMCP)",
+ "Waarom: meer analisten, gemeenschap, rekrutering",
+ "Debugpoort ontdekt dag na release: fout, geen achterdeur; open source = controleerbaar",
+ "→ Hoe ziet het eruit?"],
+    bron='nsa.gov (persberichten 05/03/2019 en 04/04/2019); en.wikipedia.org/wiki/Ghidra; github.com/NationalSecurityAgency/ghidra'))
+
+
+def _paneel(titel, regels, flex):
+    body = '<br>'.join(regels)
+    return (f'<div style="flex:{flex};display:flex;flex-direction:column;border:1px solid #3C3C3C;min-width:0">'
+            f'<p style="background:#2D2D2D;color:#E0E0E0;font-size:22px;padding:6px 14px;font-family:{ARIAL};font-weight:700">{titel}</p>'
+            f'<p style="background:#1E1E1E;color:#D4D4D4;font-family:{MONO};font-size:23px;line-height:1.45;padding:12px 14px;flex:1;white-space:pre">{body}</p></div>')
+
+
+def _k(t, kleur):
+    return f'<span style="color:{kleur}">{t}</span>'
+
+
+GEEL, BLAUW, GROEN, ORANJE = '#DCDCAA', '#569CD6', '#6A9955', '#CE9178'
+GHIDRA = ('<div style="display:flex;flex-direction:column;border:2px solid #3C3C3C">'
+          f'<p style="background:#C00000;color:#FFFFFF;font-family:{ARIAL};font-size:24px;padding:6px 16px;font-weight:700">CodeBrowser: korting (gestript)</p>'
+          '<div style="display:flex">'
+          + _paneel('Functies', [_k('FUN_100003e8c', GEEL), 'entry', '_strcmp', '_printf', '_atoi'], '0.55')
+          + _paneel('Listing (assembly)', ['ldr  w9, [x0, #0x8]', 'cmp  w9, #0x64', 'cset w8, gt', '...', 'adrp x1, ' + _k('"AP-2026"', ORANJE), 'bl   _strcmp'], '0.85')
+          + _paneel('Decompiler', [_k('int', BLAUW) + ' ' + _k('FUN_100003e8c', GEEL) + '(' + _k('long', BLAUW) + ' param_1,',
+                                   '                  ' + _k('char', BLAUW) + ' *param_2)',
+                                   '{',
+                                   '  ' + _k('int', BLAUW) + ' iVar1 = 0;',
+                                   '  ' + _k('if', BLAUW) + ' (100 < *(' + _k('int', BLAUW) + ' *)(param_1 + 8))',
+                                   '    iVar1 = 10;',
+                                   '  ' + _k('if', BLAUW) + ' (_strcmp(param_2, ' + _k('"AP-2026"', ORANJE) + ') == 0)',
+                                   '    iVar1 = iVar1 + 0x19;',
+                                   '  ' + _k('return', BLAUW) + ' iVar1;',
+                                   '}'], '1.6')
+          + '</div></div>')
+
+B.append(slide('tools-ghidra-scherm', 'Zo ziet het eruit: ons voorbeeld in Ghidra',
+    GHIDRA
+    + p('Vereenvoudigd nagetekend, in de stijl van Ghidra.', 22, '#7F7F7F')
+    + row(rood('Weg', '`bereken_korting` heet nu `FUN_100003e8c`, `klant` heet `param_1`, en `klant->punten` is `param_1 + 8`.', size=28),
+          groen('Gebleven', 'De **logica**: meer dan 100 punten geeft 10, de juiste code geeft 25 (`0x19`). En de tekst `"AP-2026"`.', size=28), gap=28, align='stretch'),
+"""Zo ziet het eruit als je ons kortingsprogramma, gestript, in Ghidra opent. Ik heb het scherm vereenvoudigd nagetekend, in de stijl van Ghidra.
+
+Links zie je de lijst met functies. Omdat het programma gestript is, kent Ghidra de namen niet. Het verzint er zelf een op basis van het adres: FUN, gevolgd door een adres. Enkel functies uit de standaardbibliotheek, zoals strcmp en printf, behouden hun naam. Die moet het besturingssysteem namelijk kunnen vinden.
+
+In het midden staat de assembly. De disassembler zet de bytes één op één om naar instructies: laad een getal uit het geheugen, vergelijk het met 0x64, dat is honderd in hexadecimaal, en roep strcmp op.
+
+Rechts het venster waar iedereen naar kijkt: de decompiler. Die maakt er iets van dat op C lijkt. Kijk wat er weg is. De functie heet niet meer bereken_korting. De klant heet param_1. En het veld punten is gewoon het geheugen acht bytes verder. Het getal 25 staat er als 0x19, ook hexadecimaal.
+
+Maar kijk vooral naar wat er gebleven is: de logica. Meer dan honderd punten geeft tien procent, de juiste code geeft vijfentwintig. En de geheime code staat er gewoon, leesbaar. Daarom zeiden we bij de bescherming: zo'n geheim hoort niet in de app.
+
+In de praktijk geeft een analist de functies en variabelen dan zelf namen, stap voor stap, tot alles weer leesbaar is. Dat is het eigenlijke werk. En precies daar helpt AI tegenwoordig.""",
+["Functies: geen namen, Ghidra verzint FUN_adres; strcmp, printf blijven",
+ "Assembly: cmp met 0x64 = 100",
+ "Decompiler: param_1, param_1 + 8, 0x19 = 25",
+ "Gebleven: logica en de tekst \"AP-2026\" → geen geheimen in de app",
+ "Analist geeft zelf namen; daar helpt AI",
+ "→ Praktijk: Adobe"]))
+
+# ------------ praktijk: Adobe ------------
+B.append(divider('div-adobe', 'Praktijk', 'Adobe: software die blijft leven', 'Hoe herbouw je een programma dat zijn maker heeft opgegeven?',
+"""Een tweede praktijkblok. Wat gebeurt er als een fabrikant met software stopt?
+
+Volgens de Video Game History Foundation is 87 procent van de klassieke games die in de Verenigde Staten verschenen, niet meer te koop. Als de maker het niet bewaart, blijft er één weg over: reverse engineering. We bekijken twee voorbeelden van Adobe: Flash en Photoshop.""",
+["87% van klassieke games niet meer te koop (VGHF, 2023)",
+ "Dan blijft reverse engineering over",
+ "→ Flash"]))
+
+B.append(slide('case-flash', 'Flash: van lekkenparadijs naar Rust',
+    tijdlijn([('2015', 'Gelekte hackertools bevatten **drie lekken** in Flash, allemaal geheugenfouten'),
+              ('31/12/2020', 'Adobe stopt met Flash Player'),
+              ('12/01/2021', 'Flash Player **blokkeert zichzelf**'),
+              ('nov 2026', '**itch.io** speelt 2.581 Flash-games met **Ruffle**')], size=27)
+    + row(groot_getal('82%', 'van de Flash-functies nagebouwd (2023: 25%)', size=96),
+          groot_getal('1 miljoen+', 'gebruikers van de browserextensie', size=96), gap=40)
+    + p('**Ruffle**: Flash Player herschreven in **Rust**, draait in elke browser via **WebAssembly**. Gebruikt door het Internet Archive.', 32),
+"""Flash was jarenlang overal: in games, in animaties, op hele websites. Het was ook een van de grootste beveiligingsproblemen van het web. Toen in 2015 de tools uitlekten van een Italiaans bedrijf dat spionagesoftware verkocht, zaten daar drie onbekende lekken in Flash bij. Alle drie waren het geheugenfouten: precies het soort fout dat de Rust-compiler weigert.
+
+Adobe stopte eind 2020 met Flash. Op 12 januari 2021 weigerde Flash Player zelf om nog iets af te spelen.
+
+Maar wat dan met tienduizenden games en animaties? Vrijwilligers bouwden Ruffle: een Flash Player, volledig opnieuw geschreven in Rust, die via WebAssembly in elke browser draait. Het Internet Archive gebruikt het, de browserextensie heeft meer dan een miljoen gebruikers, en in november 2026 zette itch.io meer dan 2.500 Flash-games weer online. Ruffle bouwt intussen 82 procent van de functies van Flash na.
+
+Hoe bouw je zoiets na, zonder Flash zelf te decompileren? Dat zien we op de volgende slide.""",
+["2015: drie Flash-lekken, allemaal geheugenfouten (zie Rust)",
+ "Eind 2020 stopt Adobe; jan. 2021 blokkeert Flash zichzelf",
+ "Ruffle: Rust + WebAssembly; 82% nagebouwd; Internet Archive, itch.io",
+ "→ Hoe bouw je dat na?"],
+    bron='adobe.com (Flash Player EOL); ruffle.rs/blog (04/11/2026); itch.io (11/2026)', case='Adobe'))
+
+B.append(slide('case-ruffle', 'Hoe bouw je Flash na zonder erin te kijken?',
+    flow(card('1. Klein testprogramma', 'Een mini-Flash-bestand dat iets doet en tekst uitschrijft', size=30),
+         card('2. Echte Flash Player', 'Voer het uit en **bewaar de uitvoer**', size=30),
+         card('3. Ruffle', 'Voer hetzelfde uit', size=30),
+         rood('4. Vergelijk', 'Is de uitvoer **exact gelijk**? Meer dan 4.500 tests', size=30))
+    + row(rood('De regel van het project', '"It is strictly forbidden to **decompile** Flash Player…" Enkel kijken naar wat het **doet**.', size=31),
+          card('Fout nagebouwd?', 'Een **zwart scherm** in een typespel, te dikke lijnen in *Club Penguin*. Echte games zijn de strengste test.', size=31), gap=28, align='stretch'),
+"""Hoe bouw je een groot programma na waarvan niemand de binnenkant kent? Ruffle volgt een strikte methode. Je ziet ze bovenaan.
+
+Ze schrijven een klein Flash-testprogramma dat iets doet en tekst uitschrijft. Dat voeren ze uit in de echte Flash Player, en ze bewaren de uitvoer. Dan voeren ze hetzelfde programma uit in Ruffle. Is de uitvoer exact gelijk? Dan klopt het. Zo niet, dan hebben ze een fout gevonden, of een rare eigenschap van Flash ontdekt. Meer dan 4.500 zulke tests draaien bij elke wijziging.
+
+Linksonder staat de belangrijkste regel van het project: het is strikt verboden om Flash Player te decompileren. Ze kijken enkel naar wat het doet, nooit naar hoe het vanbinnen werkt. Dat heet black-box reverse engineering, en het komt terug in de laatste trend van vandaag.
+
+En rechtsonder: echte games zijn de strengste test. Eén gemist detail gaf een zwart scherm in een typespel, of te dikke lijnen in Club Penguin.""",
+["Testprogramma → uitvoer van echte Flash bewaren → Ruffle → vergelijken; 4.500+ tests",
+ "Regel: Flash decompileren verboden; enkel kijken wat het doet (black-box)",
+ "Gemist detail → zwart scherm, dikke lijnen",
+ "→ Photoshop op Linux"],
+    bron='github.com/ruffle-rs/ruffle (CONTRIBUTING.md, tests/README.md)', case='Adobe'))
+
+B.append(slide('case-photoshop', 'Photoshop op Linux, zonder Windows te decompileren',
+    flow(card('Photoshop-installer', 'Gebouwd met de **webbrowser van Windows** (Internet Explorer)', size=30),
+         card('Wine', 'Bootst Windows na op Linux, **met kleine verschillen**', size=30),
+         card('Januari 2026', 'Een ontwikkelaar repareert die verschillen; de installer werkt', size=30))
+    + row(rood('De regel van Wine', 'Geen Windows-code **disassembleren**, geen gelekte broncode. Enkel **testprogramma\'s** die meten wat echt Windows doet.', size=31),
+          card('De reviewer', '"If tests pass on Windows reliably, it means the behavior is **correct**."', size=31), gap=28, align='stretch'),
+"""Het tweede voorbeeld: Photoshop draait niet op Linux.
+
+Er bestaat wel Wine: software die Windows nabootst op Linux. Daarmee draaien veel Windows-programma's prima. Maar de installer van Photoshop lukte niet. Die is gebouwd met de webbrowser-engine van Windows, Internet Explorer, en Wine bootste die net niet goed genoeg na.
+
+In januari 2026 repareerde een ontwikkelaar die kleine verschillen. Sindsdien installeert Photoshop gewoon onder Linux.
+
+Hoe vind je die verschillen zonder in de code van Windows te kijken? Wine heeft daarvoor een harde regel: je mag Windows niet disassembleren, en je mag geen gelekte broncode gebruiken. Je schrijft testprogramma's die op een echte Windows-computer meten wat er gebeurt, en Wine moet hetzelfde doen. De reviewer zei het zo: als de tests betrouwbaar slagen op Windows, dan is het gedrag correct.
+
+Herken je het? Het is precies de methode van Ruffle. Het origineel is de scheidsrechter.""",
+["Installer gebruikt de browser-engine van Windows; Wine bootste die niet goed na",
+ "Jan. 2026: verschillen gerepareerd; installer werkt",
+ "Regel van Wine: niet disassembleren, enkel testen tegen echt Windows",
+ "Zelfde methode als Ruffle: het origineel is de scheidsrechter",
+ "→ Trend 1: AI-agents"],
+    bron='github.com/ValveSoftware/wine/pull/310; Wine Clean Room Guidelines', case='Adobe'))

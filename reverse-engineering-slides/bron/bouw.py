@@ -16,10 +16,7 @@ SL = os.path.join(ROOT, 'slides')
 os.makedirs(SL, exist_ok=True)
 os.makedirs(os.path.join(ROOT, 'presentatie'), exist_ok=True)
 
-ALLE = A + B
-for na_id, cs in C + D:  # cases en trend 3 invoegen direct na hun ankerslide
-    pos = [s['id'] for s in ALLE].index(na_id)
-    ALLE.insert(pos + 1, cs)
+ALLE = A + B + C + D
 ids = [s['id'] for s in ALLE]
 assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
 
@@ -34,17 +31,15 @@ secties = {
     's0': ('Intro en het lopende voorbeeld', 'cover'),
     's1': ('De basis van Rust', 'div-rust'),
     's2': ('Wat is reverse engineering?', 'div-re'),
-    's3': ('De moeilijkheden', 'div-moeilijk'),
-    's4': ('Gemakkelijke en moeilijke talen', 'div-talen'),
-    's5': ('Wat kan je ertegen doen?', 'div-verdediging'),
-    's6': ('Waarom is het zo moeilijk tegen te gaan?', 'div-waarom'),
-    's6b': ('Praktijk: GTA VI, een console-exclusive op pc?', 'div-gta'),
-    's7': ('De klassieke tooling', 'div-tools'),
-    's7b': ('Praktijk: Adobe-software die blijft leven', 'div-adobe'),
-    's8': ('Trend 1: REA, reverse engineer anything', 'div-rea'),
-    's9': ('Trend 2: AI-agents als reverse engineers', 'div-ai'),
-    's9b': ('Trend 3: black-box reverse engineering met AI', 'div-blackbox'),
-    's10': ('Wet, ethiek, begrippenlijst en conclusie', 'kb-recht'),
+    's3': ('Waarom is het moeilijk?', 'div-moeilijk'),
+    's4': ('Kan je je software beschermen?', 'div-verdediging'),
+    's5': ('Praktijk: web- en mobiele apps', 'div-web'),
+    's6': ('Praktijk: GTA VI, een console-exclusive op pc?', 'div-gta'),
+    's7': ('Het gereedschap', 'div-tools'),
+    's8': ('Praktijk: Adobe-software die blijft leven', 'div-adobe'),
+    's9': ('Trend 1: AI-agents als reverse engineers', 'div-ai'),
+    's10': ('Trend 2: black-box reverse engineering met AI', 'div-blackbox'),
+    's11': ('Recht, begrippen en conclusie', 'kb-recht'),
 }
 deck = {'v': 4, 'title': 'Reverse engineering: van machinecode naar betekenis', 'order': ids,
         'sections': {k: {'description': d, 'start': st} for k, (d, st) in secties.items()},
@@ -67,7 +62,7 @@ open(os.path.join(ROOT, 'presentatie', 'kort.md'), 'w', encoding='utf-8').write(
 # volledige begeleidende tekst (sprekersnotities) als markdown
 woorden = 0
 m = ['# Begeleidende tekst bij de slides: reverse engineering', '',
-     '**Software Trends (AP Hogeschool, Toegepaste Informatica)** · stand van zaken: november 2026', '',
+     '**Software Trends (AP Hogeschool, Toegepaste Informatica)** · stand van zaken: december 2026', '',
      'Deze tekst staat per slide uitgeschreven als spreektekst. Dezelfde tekst staat in de sprekersnotities van het slide-deck (`presentatie/presentatie.html`, druk op N).', '',
      'Per slide staan eerst de slidetitel en daaronder de spreektekst. Slides met *Kernbegrip* zijn examenstof; de andere slides zijn trendslides met context.', '', '---', '']
 delen = {start: titel for titel, start in secties.values()}

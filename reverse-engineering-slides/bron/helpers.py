@@ -121,6 +121,16 @@ def groen(title, body=None, size=27, flex='1'):
     return card(title, body, size, fill='#E2EFDA', border='#70AD47', tc='#375623', flex=flex)
 
 
+def lijstkaart(titel, items, kleur='blauw', size=31):
+    """Kaart met titel en opsomming (card() laat geen lijst toe)."""
+    fill, border, tc = {'rood': ('#F4CCCC', '#C00000', '#7F0000'), 'groen': ('#E2EFDA', '#70AD47', '#375623'),
+                        'blauw': ('#DAE3F3', '#8FAADC', '#1F3864')}[kleur]
+    li = ''.join(f'<li>{inline(i)}</li>' for i in items)
+    return (f'<div style="background:{fill};border:1px solid {border};padding:22px 28px;display:flex;flex-direction:column;gap:10px;flex:1">'
+            f'<p style="font-size:{size + 2}px;line-height:1.25;color:{tc};font-weight:700">{inline(titel)}</p>'
+            f'<ul style="font-size:{size}px;line-height:1.4;color:{tc}">{li}</ul></div>')
+
+
 def pijl(size=56):
     return f'<div style="font-size:{size}px;line-height:1;color:{ROOD};flex:none;align-self:center;font-family:{ARIAL}">&#8594;</div>'
 
