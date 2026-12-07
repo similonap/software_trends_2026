@@ -373,7 +373,7 @@ Waarom lukt bescherming nooit volledig? Omdat **de processor de code moet kunnen
 | Moet **alles** beschermen | Heeft **één gat** nodig |
 | Moet het goed doen **vóór** de release | Heeft daarna onbeperkt tijd |
 | Mag de gebruiker niet storen | Mag traag en omslachtig werken |
-| Betaalt de prijs bij **elke** start van het programma | Kraakt **één keer** en deelt het resultaat |
+| De controles maken **elke** start trager, bij elke gebruiker | Kraakt **één keer**, daarna gebruikt **iedereen** de crack |
 
 En wiskundig bewezen onderzoekers (Barak e.a.) in 2001 dat **perfecte obfuscation in het algemeen niet kan bestaan**. Niet alles is dus makkelijk te kraken, maar er bestaat geen methode die elk programma perfect verbergt.
 

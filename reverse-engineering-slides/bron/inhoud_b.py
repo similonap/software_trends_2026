@@ -117,7 +117,7 @@ B.append(slide('kb-mate', 'Het fundamentele probleem',
             [['Moet **alles** beschermen', 'Heeft **één gat** nodig'],
              ['Moet het goed doen **vóór** de release', 'Heeft daarna **onbeperkt** tijd'],
              ['Mag de gebruiker niet storen', 'Mag traag en omslachtig werken'],
-             ['Betaalt bij **elke** start', 'Kraakt **één keer** en deelt het resultaat']], [50, 50], 33)
+             ['De controles maken **elke** start trager', 'Kraakt **één keer**, daarna gebruikt **iedereen** de crack']], [50, 50], 33)
     + p('Wiskundigen bewezen in 2001: **perfecte obfuscation bestaat niet** in het algemeen.', 33, ROOD),
 """Waarom lukt bescherming nooit volledig? Omdat de processor de code moet kunnen uitvoeren. En wat de processor kan lezen, kan de eigenaar van de computer ook lezen. Die bezit het slot, de sleutel én de werkplaats.
 
@@ -125,7 +125,7 @@ Daarbovenop is de strijd oneerlijk verdeeld. Kijk naar de tabel. De verdediger m
 
 Er is ook een wiskundig antwoord. In 2001 bewees een groep onderzoekers dat perfecte obfuscation in het algemeen niet kan bestaan. Dat wil niet zeggen dat alles makkelijk te kraken is. Wel dat er geen methode bestaat die elk programma perfect kan verbergen.""",
 ["Wat de processor leest, kan de eigenaar ook lezen",
- "Asymmetrie: alles vs één gat; vooraf vs onbeperkt; elke start vs één keer",
+ "Asymmetrie: alles vs één gat; vooraf vs onbeperkt; elke start trager vs één crack voor iedereen",
  "2001: perfecte obfuscation bestaat niet in het algemeen",
  "Examen: de asymmetrie uitleggen",
  "→ Wat werkt dan wel? Een case uit games"], kern=True, bron='B. Barak e.a., CRYPTO 2001'))
