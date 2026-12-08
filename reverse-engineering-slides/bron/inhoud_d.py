@@ -16,7 +16,7 @@ D.append(slide('kb-recht', 'Wat mag? De Europese regels',
 
 Observeren en testen tijdens gebruik mag, geen licentie verbiedt het: Ruffle, Wine, PhotoCraft. Decompileren om een fout te herstellen mag voor wie het rechtmatig heeft, voor zover nodig, zoals in de zaak van Selor. Decompileren voor samenwerking met een ander programma mag enkel als het onmisbaar is, en enkel voor de nodige delen. Niet toegelaten: dat gebruiken om een kopie te maken.
 
-Onderaan: je moet het programma altijd rechtmatig hebben, een gelekte versie zoals bij GTA VI valt erbuiten. En DRM kraken is apart geregeld, net als bedrijfsgeheimen, octrooien en inbreken. Daar is het risico het grootst.
+Onderaan: je moet het programma altijd rechtmatig hebben, een gelekte versie zoals bij GTA VI valt erbuiten. En DRM kraken, technische kopieerbeveiliging omzeilen, is apart geregeld, net als bedrijfsgeheimen, octrooien en inbreken. Daar is het risico het grootst.
 
 Die vier gevallen ken je voor het examen. Geen juridisch advies: twijfel je, vraag een jurist.""",
 ["Observeren en testen: ja, licentie kan het niet verbieden",
@@ -34,11 +34,11 @@ D.append(slide('case-recht', 'Wat zeggen de rechters?',
            ['**Nintendo v. Yuzu** (VS, 2024)', 'Switch-emulator die **sleutels** van de console nodig had', '$ 2,4 miljoen, project gestopt'],
            ['**Activision v. EngineOwning** (2024)', 'Cheats verkocht die de beveiliging omzeilden', '$ 14,5 miljoen']], [26, 42, 32], 28)
     + p('Het patroon: bijna nooit gaat het om **decompileren** op zich, wel om **beveiliging omzeilen**, een **contract**, of **code verspreiden**.', 32, ROOD),
-"""Vijf zaken. De belangrijkste: SAS tegen World Programming, 2012, nagebouwd door observeren en testen. Het Europees Hof: functies en bestandsformaten zijn niet beschermd, de code wel. Het model van PhotoCraft en Ruffle.
+"""Vijf zaken. De belangrijkste: SAS tegen World Programming, 2012. WPL bouwde de statistieksoftware van SAS na door ze te observeren en testen. Het Europees Hof: functies en bestandsformaten zijn niet beschermd, de code wel. Het model van PhotoCraft en Ruffle.
 
-Google tegen Oracle, 2021: de Java-API overnemen met eigen code was volgens het Amerikaanse Hooggerechtshof fair use. Blizzard tegen bnetd, 2005: de makers van de Battle.net-kloon verloren door een licentie die reverse engineering verbood. In Europa kan een licentie dat niet: dezelfde daad, ander recht.
+Google tegen Oracle, 2021: de Java-API overnemen met eigen code was volgens het Amerikaanse Hooggerechtshof fair use, een Amerikaanse uitzondering in het auteursrecht voor redelijk gebruik. Blizzard tegen bnetd, 2005: de makers van de Battle.net-kloon verloren door een licentie die reverse engineering verbood. In Europa kan een licentie dat niet: dezelfde daad, ander recht.
 
-Nintendo tegen Yuzu, 2024: de emulator had consolesleutels nodig, schikking van 2,4 miljoen dollar, project gestopt. Activision kreeg 14,5 miljoen dollar van EngineOwning, voor cheats die de beveiliging omzeilden.
+Nintendo tegen Yuzu, 2024: de emulator, die de Switch nabootst op een pc, had de sleutels van de console nodig om games te ontsleutelen, schikking van 2,4 miljoen dollar, project gestopt. Activision kreeg 14,5 miljoen dollar van EngineOwning, voor cheats die de beveiliging omzeilden.
 
 In rood: zelden decompileren op zich, wel beveiliging omzeilen, een contract breken of verspreiden. Je doel en wat je verspreidt bepalen het risico, niet de techniek.""",
 ["SAS v. WPL (2012): observeren en nabouwen mag; functies, formaten niet beschermd",

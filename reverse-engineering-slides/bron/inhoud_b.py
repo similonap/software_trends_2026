@@ -35,13 +35,13 @@ B.append(slide('kb-technieken', 'Wat kan je doen?',
            ['**Native compileren**', 'Geen bytecode meer leveren (bv. C# NativeAOT)', 'Bytecode-decompilers', 'Grotere bestanden'],
            ['**Teksten versleutelen**', 'Pas ontsleutelen bij gebruik', 'Zoeken naar teksten', 'Niet tegen een debugger'],
            ['**Obfuscation**', 'Code bewust onleesbaar maken, met hetzelfde gedrag', 'Begrijpen', 'Trager, moeilijker te debuggen'],
-           ['**Virtualisatie**', 'Code omzetten naar een **eigen geheime instructieset** met een eigen interpreter', 'Bijna alle tools', 'Veel trager (Denuvo)']], [22, 38, 20, 20], 29)
+           ['**Virtualisatie**', 'Code omzetten naar een **eigen geheime instructieset**: opdrachten voor een processor die niet bestaat, plus een **interpreter** die ze uitvoert', 'Bijna alle tools', 'Veel trager (Denuvo)']], [22, 38, 20, 20], 29)
     + p('Allemaal hetzelfde idee: het **gedrag blijft**, enkel het **lezen** wordt duurder.', 34, ROOD),
-"""Vijf technieken, van goedkoop naar duur. Strippen en minificeren haalt de naamkaartjes weg: niemand ziet nog bereken_korting. Bijna gratis, bij elke release. Native compileren, voor C# met NativeAOT, levert machinecode in plaats van bytecode: van niveau 1 naar 4, met grotere bestanden.
+"""Vijf technieken, van goedkoop naar duur. Strippen en minificeren haalt de naamkaartjes weg: niemand ziet nog bereken_korting. Bijna gratis, bij elke release. Native compileren levert machinecode in plaats van bytecode, voor C# met de .NET-optie NativeAOT: van niveau 1 naar 4, met grotere bestanden.
 
 Teksten versleutelen: AP-2026 wordt pas ontsleuteld wanneer nodig, maar met een debugger zie je ze alsnog, want wie het programma draait, heeft de sleutel.
 
-Obfuscation maakt code bewust onleesbaar met hetzelfde gedrag, bijvoorbeeld één grote lus die heen en weer springt, als een kookboek waarin elke stap naar een andere pagina verwijst. Trager en lastiger om zelf te debuggen. Virtualisatie zet je code om naar een geheime instructieset met een interpreter erbij, zoals Denuvo. Veel trager.
+Obfuscation maakt code bewust onleesbaar met hetzelfde gedrag, bijvoorbeeld één grote lus die heen en weer springt, als een kookboek waarin elke stap naar een andere pagina verwijst. Trager en lastiger om zelf te debuggen. Virtualisatie zet je code om naar een geheime instructieset, opdrachten voor een processor die niet bestaat. Er komt een interpreter bij: een stukje code dat die opdrachten één voor één uitvoert. Zo werkt Denuvo. Veel trager, want elke opdracht wordt vertaald terwijl het programma draait.
 
 Gemeen: het gedrag blijft, enkel lezen wordt duurder. Obfuscation en virtualisatie moet je kunnen uitleggen.""",
 ["Strippen/minificeren: altijd, bijna gratis",
@@ -54,15 +54,15 @@ Gemeen: het gedrag blijft, enkel lezen wordt duurder. Obfuscation en virtualisat
 
 B.append(slide('kb-antidebug', 'Anti-debugging: de app kijkt terug',
     tabel(['De app vraagt zich af...', 'Hoe controleert ze dat?', 'Hoe omzeil je het?'],
-          [['Hangt er een **debugger** aan mij?', 'Het besturingssysteem vragen (Windows: `IsDebuggerPresent`), of meten of code verdacht **traag** loopt', 'De controle wegpatchen, of met Frida laten antwoorden: "nee"'],
+          [['Hangt er een **debugger** aan mij?', 'Het besturingssysteem vragen (Windows: `IsDebuggerPresent`), of meten of code verdacht **traag** loopt', 'De controle wegpatchen, of met **Frida** (onderschept functies) laten antwoorden: "nee"'],
            ['Is mijn code **aangepast**?', 'Een controlegetal (checksum) van de eigen code berekenen', 'Ook die controle wegpatchen'],
-           ['Draai ik op een **geroote** telefoon of in een emulator?', 'Zoeken naar typische bestanden en apps', 'De zoektocht laten mislukken'],
+           ['Draai ik op een **geroote** telefoon (met volledige beheerdersrechten) of in een emulator?', 'Zoeken naar typische bestanden en apps', 'De zoektocht laten mislukken'],
            ['Ben ik een **echte** app op een echt toestel?', '**Play Integrity** (Android), **App Attest** (iOS): Google of Apple tekent een verklaring, je **server** controleert ze', 'Veel moeilijker te vervalsen, want de controle gebeurt op de server. Niet onmogelijk']], [27, 41, 32], 27)
     + row(rood('Het patroon', 'Elke controle **op het toestel** is zelf code, en code kan je lezen en aanpassen. Je koopt tijd.', size=29),
           card('De keerzijde', 'Echte gebruikers met een geroote telefoon worden ook geweigerd. En malware gebruikt dezelfde trucs om analisten te ontwijken.', size=29), gap=28, align='stretch'),
-"""Anti-debugging: de app kijkt terug. Hangt er een debugger aan? Vraag het aan Windows met IsDebuggerPresent, of meet de tijd. Is mijn code aangepast? Een checksum op de eigen code, zoals de controlecijfers van een rekeningnummer. Geroote telefoon of emulator? Bankapps zoeken naar typische bestanden.
+"""Anti-debugging: de app kijkt terug. Hangt er een debugger aan? Vraag het aan Windows met IsDebuggerPresent, of meet de tijd. Is mijn code aangepast? Een checksum op de eigen code, zoals de controlecijfers van een rekeningnummer. Geroote telefoon of emulator? Rooten geeft je volledige beheerdersrechten op je telefoon, die de fabrikant normaal afschermt. Een emulator bootst een telefoon na op je pc. Met allebei kijk je makkelijker mee, dus bankapps zoeken naar typische bestanden.
 
-Omzeilen, rechts: elke controle is code. Je patcht ze weg door een paar bytes aan te passen, of Frida laat de functie altijd antwoorden: geen debugger.
+Omzeilen, rechts: elke controle is code. Je patcht ze weg: je past een paar bytes in het programma aan, zodat de controle niets meer doet. Of je gebruikt Frida, een gratis tool die zich in een draaiend programma nestelt en functies onderschept, en laat de functie altijd antwoorden: geen debugger.
 
 De vierde rij is anders: met Play Integrity en App Attest geeft Google of Apple een ondertekende verklaring die je server controleert. Een veel sterkere drempel, al is het niet onvervalsbaar.
 
@@ -105,7 +105,7 @@ B.append(slide('kb-mate', 'Het fundamentele probleem',
     + p('Wiskundigen bewezen in 2001: **perfecte obfuscation bestaat niet** in het algemeen.', 33, ROOD),
 """Waarom lukt bescherming nooit volledig? Wat de processor kan lezen, kan de eigenaar van de computer ook lezen. Een kluis bij iemand thuis, samen met de code: de bewoner kijkt er altijd in.
 
-En de strijd is oneerlijk, zie de tabel. De verdediger beschermt alles, de aanvaller heeft één gat nodig. De verdediger moet het goed doen vóór de release, de aanvaller heeft daarna alle tijd. De verdediger mag de gebruiker niet storen, de aanvaller mag traag werken. De verdediger betaalt bij elke start, de aanvaller kraakt één keer en deelt.
+En de strijd is oneerlijk, zie de tabel. De verdediger beschermt alles, de aanvaller heeft één gat nodig. De verdediger moet het goed doen vóór de release, de aanvaller heeft daarna alle tijd. De verdediger mag de gebruiker niet storen, de aanvaller mag traag werken. De controles van de verdediger kosten rekentijd, bij elke start en bij elke gebruiker. De aanvaller kraakt één keer en zet de crack online: daarna gebruikt iedereen die.
 
 In het rood: in 2001 bewezen onderzoekers rond Barak dat perfecte obfuscation in het algemeen niet bestaat. Niet dat alles makkelijk te kraken is, wel dat geen methode elk programma perfect verbergt.
 
@@ -125,9 +125,9 @@ B.append(slide('case-client', 'Never trust the client',
     + spacer(),
 """Wat werkt wel? Kijk naar games. De client is het programma op jouw toestel, de server de computer van de maker.
 
-Links: The Division, 2016. De game meldde zelf positie en gezondheid, en de server geloofde dat, dus cheaters teleporteerden of werden onsterfelijk. Midden: in 2002 bouwden fans bnetd, een eigen Battle.net-server van Blizzard die okay zei op elke licentiecode, en de game geloofde dat ook.
+Links: The Division, 2016. De game meldde zelf positie en gezondheid, en de server geloofde dat, dus cheaters teleporteerden of werden onsterfelijk. Midden: in 2002 bouwden fans bnetd, een eigen server voor Battle.net, de online dienst van Blizzard, die okay zei op elke licentiecode, en de game geloofde dat ook.
 
-Rechts in het groen: Valorant, 2020, stuurt geen posities van vijanden die je niet kan zien, dus een wallhack heeft niets te lezen. Dat kost extra rekenwerk op de server.
+Rechts in het groen: Valorant, 2020, stuurt geen posities van vijanden die je niet kan zien, dus een wallhack, een cheat die vijanden door muren toont, heeft niets te lezen. Dat kost extra rekenwerk op de server.
 
 De les: wat de client weet, weet de cheater, en wat de client beslist, beslist de cheater. Beslissingen horen op de server. Wat betekent dat concreet voor jou als ontwikkelaar?""",
 ["The Division: client meldde zelf positie en gezondheid → teleporteren",
@@ -145,7 +145,7 @@ B.append(slide('kb-praktijk', 'Wat doe je in de praktijk?',
         'Pas dan **obfuscation**, enkel waar het de moeite is, en meet wat het kost'], size=38, ordered=True)
     + spacer()
     + rood('Ons voorbeeld', 'De kortingscode hoort niet **beter verstopt** te worden. Ze hoort **niet in de app**: de server controleert ze.', size=34, flex='none'),
-"""In de praktijk vijf stappen, in deze volgorde. Eén: geen geheimen in de app, geen API-sleutels, wachtwoorden of kortingscodes. Twee: beslis op de server over prijzen, rechten en licenties. Drie: strip je releases, zonder debugbestanden of source maps; één vergeten debugbestand op een PlayStation-schijf gaf fans alle namen van Diablo. Vier: maak alles herroepbaar, met snel vervallende tokens en een sleutel per gebruiker. Pas vijf: obfuscation, enkel waar het loont, en meet wat het kost.
+"""In de praktijk vijf stappen, in deze volgorde. Eén: geen geheimen in de app, geen API-sleutels, wachtwoorden of kortingscodes. Twee: beslis op de server over prijzen, rechten en licenties. Drie: strip je releases, zonder debugbestanden of source maps; één vergeten debugbestand op een PlayStation-schijf gaf fans alle namen van Diablo. Vier: maak alles herroepbaar, zodat je een gelekte sleutel kan intrekken. Gebruik tokens, tijdelijke toegangsbewijzen, die snel vervallen, en een sleutel per gebruiker in plaats van één voor iedereen. Pas vijf: obfuscation, enkel waar het loont, en meet wat het kost.
 
 In het rode kader: de kortingscode hoort niet beter verstopt, ze hoort niet in de app. De server beslist of ze klopt.
 
@@ -191,21 +191,21 @@ Tip: Create React App maakte standaard source maps in productie, Vite en Next.js
 
 B.append(slide('kb-mobiel', 'Een mobiele app: een zip-bestand vol code',
     tabel(['Gebouwd met', 'Wat zit er in de app?', 'Hoe leesbaar?'],
-          [['**Kotlin / Java** (Android)', '`classes.dex`: bytecode', 'Niveau 1 à 2: JADX geeft bijna de broncode, R8 verkort de namen'],
+          [['**Kotlin / Java** (Android)', '`classes.dex`: bytecode', 'Niveau 1: een decompiler (**JADX**) maakt er bijna de broncode van. Niveau 2 met **R8**, de optimizer van Android: de namen worden `a`, `b`, `c`'],
            ['**React Native**', 'Een JavaScript-bundel, tegenwoordig vaak als Hermes-bytecode', 'Niveau 2: de logica en de teksten blijven'],
            ['**Flutter**', '`libapp.so`: Dart, gecompileerd naar machinecode', 'Niveau 3 à 4: moeilijker, maar de teksten blijven leesbaar'],
            ['**Swift** (iOS)', 'Machinecode, door de App Store versleuteld', 'Niveau 3: op een gejailbreakt toestel te ontsleutelen, en Swift bewaart veel namen']], [20, 38, 42], 28)
     + row(card('Altijd erbij', '`AndroidManifest.xml` of `Info.plist`: de rechten van de app en vaak de adressen van servers. Plus alle **resources**: teksten, afbeeldingen, configuratiebestanden.', size=28),
           rood('Probeer het zelf', 'Een APK is gewoon een **zip**. Hernoem hem naar `.zip` en open hem. Wat je meelevert, kan iedereen uitpakken.', size=28), gap=28, align='stretch'),
-"""Een APK is gewoon een zip-bestand, hernoem hem naar .zip. Een IPA ook. Wat erin zit, hangt af van de bouw.
+"""Een APK, het installatiebestand van een Android-app, is gewoon een zip-bestand: hernoem hem naar .zip. Een IPA, hetzelfde voor de iPhone, ook. Wat erin zit, hangt af van de bouw.
 
-Kotlin of Java levert classes.dex, bytecode die JADX bijna terug naar broncode zet: niveau 1, of niveau 2 met R8, de optimizer van Android. React Native levert een JavaScript-bundel, vaak als Hermes-bytecode, maar logica en teksten blijven: niveau 2. Flutter compileert Dart naar machinecode in libapp.so, niveau 3 à 4, met leesbare teksten.
+Kotlin of Java levert classes.dex, bytecode. JADX is een gratis decompiler die daar bijna de originele Java-code van maakt: niveau 1. Android heeft een ingebouwde optimizer, R8, die bij een release de namen van klassen en methodes vervangt door a, b en c, zoals minificeren bij JavaScript. Dan zit je op niveau 2. React Native levert een JavaScript-bundel, vaak als bytecode voor Hermes, de JavaScript-engine van React Native, maar logica en teksten blijven: niveau 2. Flutter compileert Dart naar machinecode in libapp.so, een gedeelde bibliotheek zoals een .dll op Windows, niveau 3 à 4, met leesbare teksten.
 
-Swift op iOS is machinecode die de App Store versleutelt, maar op een gejailbreakt toestel haal je de ontsleutelde versie uit het geheugen. Swift bewaart ook veel namen: niveau 3.
+Swift op iOS is machinecode die de App Store versleutelt, maar op een gejailbreakt toestel, een iPhone waarvan je de beperkingen van Apple hebt verwijderd, zoals rooten bij Android, haal je de ontsleutelde versie uit het geheugen. Swift bewaart ook veel namen: niveau 3.
 
 Linksonder: het manifest, AndroidManifest of Info.plist, toont rechten en vaak serveradressen, en in de resources zitten verrassend vaak sleutels. Daarover zo meer.""",
 ["APK en IPA = zip-bestanden",
- "Kotlin/Java: dex-bytecode, JADX (niveau 1–2, R8 verkort namen)",
+ "Kotlin/Java: dex-bytecode; decompiler JADX → bijna broncode (niveau 1); optimizer R8 → namen a, b, c (niveau 2)",
  "React Native: JS-bundel / Hermes-bytecode (niveau 2)",
  "Flutter: libapp.so, machinecode (niveau 3–4), teksten leesbaar",
  "Swift: versleuteld door App Store, maar ontsleuteld in het geheugen; veel namen",
@@ -225,9 +225,9 @@ GET /api/bestellingen/1043''', 'http', 26), flex='1'),
               card('Certificate pinning', 'De app vertrouwt enkel het certificaat van jouw server, zodat een proxy niet kan meekijken. Met **Frida** zet je dat uit: het koopt tijd.', size=28), flex='1'), gap=32, align='stretch'),
 """Je API is publiek, ook ongedocumenteerd. Met een proxy zoals mitmproxy of HTTP Toolkit, een tussenstation voor al het verkeer, zie je elk verzoek en antwoord. Bij een webapp volstaat de Network-tab. Rechts het inzicht: de server ziet niet of een verzoek van jouw app komt.
 
-Linksonder: de app vraagt bestelling 1042 op. Stuur 1043 en zie je andermans bestelling, dan checkt de server wel of je ingelogd bent, maar niet van wie de bestelling is. Een hotel dat je sleutelkaart checkt, maar niet voor welke kamer. Dat is BOLA, Broken Object Level Authorization, nummer 1 in de OWASP API Security Top 10 van 2023.
+Linksonder: de app vraagt bestelling 1042 op. Stuur 1043 en zie je andermans bestelling, dan checkt de server wel of je ingelogd bent, maar niet van wie de bestelling is. Een hotel dat je sleutelkaart checkt, maar niet voor welke kamer. Dat is BOLA, Broken Object Level Authorization, nummer 1 in de OWASP API Security Top 10 van 2023. OWASP is een open organisatie die lijsten van de meest voorkomende beveiligingsfouten publiceert.
 
-Certificate pinning helpt even, maar Frida zet het uit. Opnieuw never trust the client: de server controleert elk verzoek. Waarom je API publiek is en wat BOLA is, moet je kunnen uitleggen.""",
+Certificate pinning, rechtsonder: de app aanvaardt enkel het certificaat van jouw eigen server, dus niet dat van de proxy. Dat helpt even, maar Frida zet het uit. Opnieuw never trust the client: de server controleert elk verzoek. Waarom je API publiek is en wat BOLA is, moet je kunnen uitleggen.""",
 ["Proxy (mitmproxy, HTTP Toolkit) of Network-tab: elk verzoek zichtbaar",
  "Server ziet niet of het verzoek van jouw app komt",
  "BOLA: /bestellingen/1043 van iemand anders → OWASP API Top 10 #1 (2023)",
@@ -246,11 +246,11 @@ B.append(slide('case-sleutels', 'Sleutels in apps: hoe vaak gaat het mis?',
           lijstkaart('Wat doe je als ontwikkelaar?',
                      ['Geen **geheime** sleutels in de app. Publieke sleutels mogen, met regels op de server',
                       'Heb je een geheime sleutel nodig? Laat je **server** de aanroep doen',
-                      'Geen source maps online; R8 aan op Android',
+                      'Geen source maps online; R8 aan op Android (korte namen)',
                       'Gelekt? **Intrekken** en vervangen, niet enkel uit de code halen'], 'groen', 28), gap=32, align='stretch'),
-"""Hoe vaak gaat het mis? Cybernews pakte eind 2024 156.080 iOS-apps uit, ongeveer 8% van de App Store: 71% bevatte minstens één geheim, al zijn de meeste onschuldig, zoals publieke sleutels. Symantec vond in 2022 AWS-sleutels in 1.859 apps, bijna allemaal iOS, en 77% werkte nog.
+"""Hoe vaak gaat het mis? Cybernews, een onderzoekssite, pakte eind 2024 156.080 iOS-apps uit, ongeveer 8% van de App Store: 71% bevatte minstens één geheim, al zijn de meeste onschuldig, zoals publieke sleutels. Het beveiligingsbedrijf Symantec vond in 2022 AWS-sleutels, sleutels voor de clouddiensten van Amazon, in 1.859 apps, bijna allemaal iOS, en 77% werkte nog.
 
-Gevolgen: 19 geheime Stripe-sleutels om betalingen en terugbetalingen te beheren, en 2.218 slecht beveiligde Firebase-databanken met 19,8 miljoen records. Bij Symantec maakte één gedeelde bibliotheek in 5 bankapps meer dan 300.000 vingerafdrukken bereikbaar. Een vingerafdruk verander je niet. En dit is gewoon uitpakken en teksten zoeken: stap één, verkennen.
+Gevolgen: 19 geheime Stripe-sleutels om betalingen en terugbetalingen te beheren, en 2.218 slecht beveiligde databanken bij Firebase, de clouddatabank van Google, met 19,8 miljoen records. Bij Symantec maakte één gedeelde bibliotheek in 5 bankapps meer dan 300.000 vingerafdrukken bereikbaar. Een vingerafdruk verander je niet. En dit is gewoon uitpakken en teksten zoeken: stap één, verkennen.
 
 Wat doe je? Geen geheime sleutels in de app; publieke zoals Firebase mogen, als de serverregels kloppen. Geheime aanroepen laat je je server doen. Geen source maps, R8 aan. Lekt er een sleutel, trek hem in, want oude versies blijven op duizenden telefoons.""",
 ["Cybernews (2025): 156.080 iOS-apps, 71% met minstens één geheim (meeste onschuldig)",
@@ -283,7 +283,7 @@ B.append(slide('case-gta6-tijdlijn', 'Twee weken in november',
 
 Op 21 november startte een scholier, naar eigen zeggen 15, het project Leonida op GitHub. De Discord groeide naar bijna 180.000 leden. Op 23 november lekte het hoofdprogramma.
 
-Op 24 november vroeg Take-Two GitHub Leonida en 3.007 kopieën te verwijderen; de projectleider schreef: I quit guys, I'm sorry. Van 1 tot 3 december volgden 21 verzoeken voor ongeveer 10.900 projecten. Samen 22 verzoeken en bijna 13.900 projecten, vooral forks.""",
+Op 24 november de eerste takedown: Take-Two vroeg GitHub om Leonida en 3.007 kopieën te verwijderen; de projectleider schreef: I quit guys, I'm sorry. Van 1 tot 3 december volgden 21 verzoeken voor ongeveer 10.900 projecten. Samen 22 verzoeken en bijna 13.900 projecten, vooral forks, kopieën van een project op GitHub.""",
 ["19/11: Cyberleek lekt Xbox-versie (209 GB); hoe precies: onbekend",
  "21/11: Leonida (scholier, 15); Discord ± 180.000",
  "24/11: eerste takedown, 3.007 repos; 'I quit'",
@@ -297,7 +297,7 @@ B.append(slide('case-gta6-hoe', 'Waarom kon het zo snel, en waarom lukt het toch
             lijstkaart('Wat moet je dan nog doen?', ['De **Xbox-functies** nabootsen die de game oproept, zoals Wine dat met Windows doet', 'De **grafische code** vertalen: 26.503 kleine programma\'s voor de GPU'], size=28), flex='1'),
         col(rood('Fouten die je pas ziet als je speelt', '**Boten zonken**: de golven werden berekend op de grafische kaart, maar de natuurkunde van de game kreeg ze nooit te zien.', size=30),
             rood('Geldig ≠ juist', 'Leonida meldde trots dat alle vertaalde grafische code **door de controle** kwam. Die controleert de vorm, niet of het **hetzelfde doet**.', size=30), flex='1'), gap=40),
-"""Waarom zo snel, terwijl een PlayStation 3-port jaren werk is? De PlayStation 3 had een andere processor, dus elke instructie moest vertaald worden. Een Xbox Series heeft een x86-processor van 64 bits zoals je laptop: de code draait gewoon.
+"""Waarom zo snel, terwijl een port van een PlayStation 3-game, een versie voor een ander platform, jaren werk is? De PlayStation 3 had een andere processor, dus elke instructie moest vertaald worden. Een Xbox Series heeft een x86-processor van 64 bits zoals je laptop: de code draait gewoon.
 
 Wat rest: de Xbox-functies voor geheugen, bestanden en controller nabootsen, zoals Wine dat doet met Windows op Linux, en 26.503 shaders vertalen, kleine programma's voor de grafische kaart, voorgecompileerd voor de consolechip.
 
@@ -320,7 +320,7 @@ B.append(slide('case-gta6-claims', 'Hoe ver kwamen ze? Wie zegt wat?',
            ['"Full-game startup is **unverified**"', 'De maker zelf, eerlijk']], [62, 38], 31)
     + row(card('AI-agents', 'Een opvolger van Leonida schrijft: "developed by **automated workers** under a lead". Een analyse claimt 9.404 pull requests in 71 uur.', size=29),
           rood('Nep en malware', 'Een virale video bleek **GTA V**. Nep-projecten op GitHub die een "port" beloofden, installeerden een programma dat **wachtwoorden steelt**.', size=29), gap=28, align='stretch'),
-"""Kijk naar de rechterkolom: wie zegt het? Leonida toonde de openingsbeelden, dan een zwart scherm. Een ander project committe "Run GTA 6 from first boot into the world", maar een commitbericht is geen bewijs. Een derde maker claimt 26 tot 30 beelden per seconde op een RTX 5070 met framegeneratie, in de open wereld 6 tot 14. Het eerlijkste project schrijft: Full-game startup is unverified. Niets onafhankelijk nagemeten.
+"""Kijk naar de rechterkolom: wie zegt het? Leonida toonde de openingsbeelden, dan een zwart scherm. Een ander project committe "Run GTA 6 from first boot into the world", maar een commitbericht is geen bewijs. Een derde maker claimt 26 tot 30 beelden per seconde op een RTX 5070 met framegeneratie, waarbij de grafische kaart extra tussenbeelden verzint, dus minder echte beelden, in de open wereld 6 tot 14. Het eerlijkste project schrijft: Full-game startup is unverified. Niets onafhankelijk nagemeten.
 
 AI: een opvolger van Leonida spreekt van automated workers under a lead, en een analyse telde 9.404 pull requests in 71 uur, ook ongecontroleerd. De hype: een virale video bleek GTA V, en nep-projecten op GitHub installeerden wachtwoordstelers.
 
@@ -412,7 +412,7 @@ B.append(slide('tools-ghidra', 'Ghidra: de reverse-engineeringtool van de NSA',
               ('2026', 'Versie 12; een AI-agent kan Ghidra bedienen via **MCP** (GhidraMCP)')], size=26)
     + row(card('Waarom geeft een geheime dienst dit weg?', 'Meer mensen die malware kunnen analyseren, een gemeenschap die het **verbetert**, en een manier om **talent** te vinden.', size=29),
           rood('Kan je de NSA vertrouwen?', 'Eén dag na de release vond een onderzoeker een **open netwerkpoort** in de debugmodus. Een fout, geen achterdeur, en snel opgelost. Dat kon iedereen nakijken, net **omdat** het open source is.', size=29), gap=28, align='stretch'),
-"""De NSA, de Amerikaanse inlichtingendienst voor communicatie en computers, bouwde Ghidra vanaf begin jaren 2000 om malware en buitenlandse software te analyseren. In maart 2017 lekte het bestaan via WikiLeaks, in Vault 7. In maart 2019 gaf de NSA het weg op de RSA Conference, in april 2019 volgde de broncode op GitHub onder Apache 2.0. In 2026 zit het aan versie 12, en een AI-agent bedient het via MCP met bv. GhidraMCP, de eerste trend verderop in deze les.
+"""De NSA, de Amerikaanse inlichtingendienst voor communicatie en computers, bouwde Ghidra vanaf begin jaren 2000 om malware en buitenlandse software te analyseren. In maart 2017 lekte het bestaan via WikiLeaks, in Vault 7, een grote verzameling gelekte documenten over de hacktools van de CIA. In maart 2019 gaf de NSA het weg op de RSA Conference, een grote beveiligingsconferentie. In april 2019 volgde de broncode op GitHub onder Apache 2.0, een open-sourcelicentie. In 2026 zit het aan versie 12, en een AI-agent bedient het via MCP, het protocol waarmee een agent tools oproept, met bv. GhidraMCP, de eerste trend verderop in deze les.
 
 Waarom weggeven? Volgens de NSA: meer malware-analisten, een gemeenschap die de tool verbetert, en studenten die later misschien bij de NSA werken.
 
@@ -495,7 +495,7 @@ B.append(slide('case-flash', 'Flash: van lekkenparadijs naar Rust',
 
 Adobe stopte op 31 december 2020 met Flash Player, en op 12 januari 2021 weigerde het zelf nog iets af te spelen.
 
-Vrijwilligers bouwden Ruffle: Flash Player herschreven in Rust, via WebAssembly in elke browser, zonder uitbreiding. Het Internet Archive gebruikt het, de extensie heeft meer dan een miljoen gebruikers, en in november 2026 zette itch.io 2.581 Flash-games weer online. Ruffle bouwt nu 82% van de functies na, tegenover 25% in 2023.
+Vrijwilligers bouwden Ruffle: Flash Player herschreven in Rust, via WebAssembly in elke browser, zonder uitbreiding. Het Internet Archive gebruikt het, de extensie heeft meer dan een miljoen gebruikers, en in november 2026 zette itch.io, een site voor indiegames, 2.581 Flash-games weer online. Ruffle bouwt nu 82% van de functies na, tegenover 25% in 2023.
 
 Hoe bouw je zoiets na zonder Flash te decompileren? Dat zien we op de volgende slide.""",
 ["2015: drie Flash-lekken, allemaal geheugenfouten (zie Rust)",

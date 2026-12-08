@@ -82,9 +82,9 @@ A.append(slide('case-intro', 'Reverse engineering in het wild',
     + p('Een blauw label **CASE** rechtsboven: zo ziet een begrip eruit in de praktijk.', 32, '#595959'),
 """Reverse engineering gebeurt elke dag, in software die je kent. Zes voorbeelden die later terugkomen.
 
-GTA Online: een speler vond zonder broncode waarom het laden 6 minuten duurde, maakte het 70% korter en kreeg 10.000 dollar van Rockstar. Super Mario 64: fans schreven de broncode opnieuw, byte per byte dezelfde game. GTA VI: een gelekte Xbox-versie draaide twee weken na de release half op pc, en Take-Two liet 13.900 projecten offline halen.
+GTA Online, van Rockstar, de maker van de GTA-games: een speler vond zonder broncode waarom het laden 6 minuten duurde, maakte het 70% korter en kreeg 10.000 dollar van Rockstar. Super Mario 64: fans schreven de broncode opnieuw, byte per byte dezelfde game. GTA VI: een gelekte Xbox-versie draaide twee weken na de release half op pc, en Take-Two, de uitgever van Rockstar, liet 13.900 projecten offline halen.
 
-Onderaan Flash: Adobe stopte en vrijwilligers bouwden de speler na in Rust. PhotoCraft: een Photoshop-kloon van AI-agents, zonder in Adobes code te kijken. En Denuvo: een econoom rekende uit wat 3 maanden kopieerbeveiliging in games oplevert.
+Onderaan Flash, de browserplugin waarmee je vroeger games en animaties speelde: Adobe stopte en vrijwilligers bouwden de speler na in Rust. PhotoCraft: een Photoshop-kloon van AI-agents, zonder in Adobes code te kijken. En Denuvo, een kopieerbeveiliging voor pc-games: een econoom rekende uit wat 3 maanden kopieerbeveiliging in games oplevert.
 
 Bij elk van die verhalen zie je later het blauwe label CASE.""",
 ["GTA Online, Mario 64, GTA VI, Flash, PhotoCraft, Denuvo",
@@ -107,12 +107,12 @@ A.append(slide('kb-rust', 'Wat is Rust?',
             [['Wie ruimt geheugen op?', 'De programmeur', 'Garbage collector, tijdens het draaien', 'De **compiler** voegt het opruimen toe'],
              ['Fout met geheugen', 'Compileert gewoon, crasht of lekt later', 'Voorkomen door de runtime', '**Compileert niet**'],
              ['Wat lever je aan de gebruiker?', 'Machinecode', 'Bytecode, **met namen en types**', 'Machinecode']], [24, 22, 28, 26], 32)
-    + rood('Onthoud de laatste rij', 'Wat je levert, bepaalt straks hoe makkelijk iemand je programma kan teruglezen.', size=32, flex='none'),
+    + rood('Onthoud de laatste rij', '**Machinecode** voert de processor zelf uit. **Bytecode** is een tussentaal voor een virtuele machine (de JVM, .NET) en bewaart veel meer. Wat je levert, bepaalt straks hoe makkelijk iemand je programma kan teruglezen.', size=32, flex='none'),
 """Rust is gecompileerd, net als C en C++. De processor begrijpt enkel machinecode, getallen die elk een heel kleine opdracht zijn, en de compiler vertaalt je code daar op voorhand naar.
 
-Het verschil met C: Rust is geheugenveilig zonder garbage collector. In C geef je geheugen zelf vrij. Vergeet je het, dan lekt je programma. Gebruik je het na het vrijgeven, dan heb je een beveiligingslek, en toch compileert het. Zulke fouten zitten achter een groot deel van de lekken in Windows en Chrome. Java en C# ruimen op met een garbage collector. Rust controleert vooraf wie eigenaar is en voegt zelf de opruimcode toe: fout gebruik compileert niet.
+Het verschil met C: Rust is geheugenveilig zonder garbage collector. Geheugenveilig betekent dat je programma nooit geheugen leest of overschrijft dat het niet hoort te gebruiken. In C geef je geheugen zelf vrij. Vergeet je het, dan lekt je programma. Gebruik je het na het vrijgeven, dan heb je een beveiligingslek, een use-after-free, en toch compileert het. Zulke fouten zitten achter een groot deel van de lekken in Windows en Chrome. Java en C# ruimen op met een garbage collector: een onderdeel van de runtime, de software die je programma laat draaien, dat tijdens het draaien het geheugen opruimt dat niemand nog gebruikt. Rust controleert vooraf wie eigenaar is en voegt zelf de opruimcode toe: fout gebruik compileert niet.
 
-De laatste rij: Java en C# leveren bytecode met namen en types, C en Rust enkel machinecode. De drie manieren van geheugenbeheer moet je kunnen uitleggen.""",
+De laatste rij: Java en C# leveren bytecode, een tussentaal die niet de processor maar een virtuele machine uitvoert, zoals de JVM bij Java of .NET bij C#. Die bytecode bewaart de namen en types. C en Rust leveren enkel machinecode. De drie manieren van geheugenbeheer moet je kunnen uitleggen.""",
 ["Gecompileerd, geheugenveilig, geen garbage collector",
  "C: zelf opruimen; Java/C#: garbage collector; Rust: de compiler",
  "Fout geheugengebruik compileert in Rust niet",
@@ -200,9 +200,9 @@ A.append(slide('kb-rust-waarom', 'Waarom Rust? Vergeleken met andere talen',
           rood('De prijs', 'Een **steile leercurve**: de compiler weigert veel. En compileren duurt lang.', size=27), gap=24, align='stretch'),
 """Rust is de enige gangbare taal die zo snel is als C en tegelijk geheugenveilig.
 
-C en C++ zijn snel maar niet veilig, en zitten in besturingssystemen, browsers en games. Zig is veiliger, maar ook niet geheugenveilig. Go, Java en C# zijn veilig maar hebben een garbage collector, Java en C# ook een runtime: prima voor een server, niet voor een kernel of stuurprogramma. Rust heeft twee keer ja.
+C en C++ zijn snel maar niet veilig, en zitten in besturingssystemen, browsers, games en embedded software, de code in apparaten zoals routers en auto's. Zig, een jongere systeemtaal, is veiliger, maar ook niet geheugenveilig. Zig zit onder meer in Bun, een JavaScript-runtime zoals Node.js, en in de terminal Ghostty. Go, Java en C# zijn veilig maar hebben een garbage collector, Java en C# ook een runtime: prima voor een server, niet voor een kernel, de kern van het besturingssysteem, of een stuurprogramma. Rust heeft twee keer ja.
 
-Onderaan drie pluspunten: geen data races, Rust praat met C, en Cargo, zoals npm bij JavaScript. Rechts de prijs: moeilijk om te leren, een strenge compiler en lange compileertijden. Hoe zouden jullie reageren als de compiler je code tien keer na elkaar weigert? (Laat even reageren.)
+Onderaan drie pluspunten. Geen data races: twee threads die tegelijk dezelfde gegevens aanpassen, met een onvoorspelbaar resultaat. Rust praat met C. En Cargo, zoals npm bij JavaScript. Rechts de prijs: moeilijk om te leren, een strenge compiler en lange compileertijden. Hoe zouden jullie reageren als de compiler je code tien keer na elkaar weigert? (Laat even reageren.)
 
 Rust plaatsen tegenover C en C++ en talen met een garbage collector: dat moet je kunnen.""",
 ["Enige gangbare taal: snel als C én geheugenveilig",
@@ -223,9 +223,9 @@ A.append(slide('kb-herschrijven', 'Waarom herschrijft iedereen naar Rust?',
                 card('4. AI maakt het goedkoop', 'Microsoft-onderzoek mikt op "1 engineer, 1 month, **1 million lines**". Bun ging met Claude van Zig naar Rust.', size=28), gap=20, align='stretch'),
             gap=20), gap=40)
     + rood('Maar', 'Geheugenveilig is **niet** hetzelfde als correct. Een rewrite moet al het oude **gedrag** behouden, ook de rare kantjes.', size=31, flex='none'),
-"""Waarom nu overal Rust? Microsoft en Chrome vonden elk: ongeveer 70% van de ernstige lekken zijn geheugenfouten, zoals use-after-free.
+"""Waarom nu overal Rust? Microsoft en Chrome vonden elk: ongeveer 70% van de ernstige lekken zijn geheugenfouten, zoals use-after-free: geheugen gebruiken dat al vrijgegeven is.
 
-Eén, veiligheid: die lekken compileren niet meer. Twee, de overheid: CISA en de FBI vroegen makers van kritieke software om tegen 1 januari 2026 een plan te publiceren om C en C++ af te bouwen. Geen wet, wel een signaal. Drie, stap voor stap: lekken zitten vooral in nieuwe code, dus kwam nieuwe Android-code in Rust, van 76% geheugenfouten in 2019 naar minder dan 20% in 2025. Vier, AI: Microsoft mikt op één ontwikkelaar, één maand, een miljoen regels, maar dat is een doel. Bun ging wel echt met Claude van Zig naar Rust.
+Eén, veiligheid: die lekken compileren niet meer. Twee, de overheid: CISA, het Amerikaanse agentschap voor cyberveiligheid, en de FBI vroegen makers van kritieke software om tegen 1 januari 2026 een plan te publiceren om C en C++ af te bouwen. Geen wet, wel een signaal. Drie, stap voor stap: lekken zitten vooral in nieuwe code, dus kwam nieuwe Android-code in Rust, van 76% geheugenfouten in 2019 naar minder dan 20% in 2025. Vier, AI: Microsoft mikt op één ontwikkelaar, één maand, een miljoen regels, maar dat is een doel. Bun ging wel echt met Claude van Zig naar Rust.
 
 Geheugenveilig is niet correct: een rewrite moet alle gedrag behouden, en dat controleren is reverse engineering van je eigen software. De vier redenen moet je kunnen uitleggen.""",
 ["70% van ernstige lekken (Microsoft, Chrome) = geheugenfouten",
@@ -248,7 +248,7 @@ A.append(slide('case-herschrijven', 'Wie herschrijft er al?',
     + row(groen('Het werkt', 'Android: per regel code **1000 keer minder** geheugenlekken in Rust dan in C/C++. Rust-wijzigingen worden ook 4 keer minder vaak teruggedraaid.', size=28),
           rood('Niet altijd Rust', 'TypeScript zette zijn compiler in 2025 over naar **Go**: de code leek beter op Go, en een garbage collector was geen probleem. Resultaat: ongeveer 10 keer sneller.', size=28),
           card('Terug naar deze les', 'Een rewrite naar Rust levert **machinecode**. Die is veel moeilijker terug te lezen dan Java of C#. Dat zien we in deel 3.', size=28), gap=28, align='stretch'),
-"""Wie herschrijft al? In 2017 Mozilla de CSS-engine van Firefox, in 2021 Android zijn nieuwe systeemcode, eind 2022 de eerste Rust in Linux 6.1, in 2023 GDI in de Windows-kernel. In 2025 verving Ubuntu sudo en basiscommando's, en in december 2025 was Rust in de Linux-kernel geen experiment meer. In 2026 volgden Bun en de Adobe-klonen.
+"""Wie herschrijft al? In 2017 Mozilla de CSS-engine van Firefox, het deel dat de opmaak van een webpagina berekent, in 2021 Android zijn nieuwe systeemcode, eind 2022 de eerste Rust in Linux 6.1, in 2023 GDI in de Windows-kernel, het deel dat op het scherm tekent. In 2025 verving Ubuntu sudo, het commando om iets als beheerder uit te voeren, en basiscommando's, en in december 2025 was Rust in de Linux-kernel geen experiment meer. In 2026 volgden Bun en de Adobe-klonen.
 
 Het werkt: Rust in Android heeft per regel ongeveer 1000 keer minder geheugenlekken, en wijzigingen worden 4 keer minder vaak teruggedraaid. Maar niet altijd Rust: het TypeScript-team koos in 2025 voor Go en werd ongeveer 10 keer sneller. Kies de taal die bij het probleem past.
 
@@ -270,12 +270,12 @@ A.append(slide('kb-compiler', 'Wat doet de compiler met je code?',
     + row(card('Kopiëren', '**Generics**: één functie voor elk type wordt een **aparte kopie** per type. Eén koekjesvorm, veel koekjes.', size=30),
           card('Verdwijnen', '**Inlining**: een kleine functie wordt **ingevuld** waar ze gebruikt wordt. De functie zelf bestaat niet meer.', size=30),
           card('Toevoegen', '**Panics**: de compiler voegt **controles** toe die je nooit schreef, zoals "valt deze index binnen de lijst?"', size=30), gap=28, align='stretch')
-    + rood('Gevolg', 'Wat in de binary zit, lijkt **niet** op wat je schreef: meer code, andere vorm, geen namen van types.', size=31, flex='none'),
+    + rood('Gevolg', 'Wat in de binary (het gecompileerde bestand) zit, lijkt **niet** op wat je schreef: meer code, andere vorm, geen namen van types.', size=31, flex='none'),
 """De compiler controleert eerst of alles klopt, optimaliseert dan zodat het sneller en kleiner wordt met hetzelfde resultaat, en levert machinecode voor één soort processor.
 
 Onderweg gebeuren drie dingen. Kopiëren: een generieke functie grootste voor gehele getallen, kommagetallen en letters wordt drie kopieën, één koekjesvorm, veel koekjes. Verdwijnen: bij inlining wordt een kleine functie ingevuld waar je ze oproept en bestaat ze daarna niet meer. Toevoegen: Rust controleert bij elke lijsttoegang de index, en loopt het fout, dan volgt een panic, een exception die niemand opvangt.
 
-Het gecompileerde bestand lijkt dus niet meer op wat je schreef: meer code, een andere vorm, geen typenamen. Generics, inlining en panic in je eigen woorden uitleggen: dat moet je kunnen.""",
+Het gecompileerde bestand, de binary, lijkt dus niet meer op wat je schreef: meer code, een andere vorm, geen typenamen. Generics, inlining en panic in je eigen woorden uitleggen: dat moet je kunnen.""",
 ["Controleren → optimaliseren → machinecode",
  "Kopiëren: generics, een kopie per type",
  "Verdwijnen: inlining, kleine functie ingevuld",
@@ -293,7 +293,7 @@ A.append(slide('kb-strip', 'Namen eruit: strip',
                    ['Machinecode (bytes)', '221.436', '**221.436**']], [50, 25, 25], 32),
             rood('Strip verandert geen enkele instructie', 'Het programma doet **exact** hetzelfde. Enkel de namen zijn weg.', size=32)), gap=44)
     + p('Rust stript standaard **niet**: zet zelf `strip = "symbols"` in `Cargo.toml`.', 33, ROOD),
-"""Een binary bevat vaak symbolen: naamkaartjes zoals hier begint bereken_korting. De processor heeft ze niet nodig, maar voor een debugger, een crashrapport en een reverse engineer zijn ze goud waard.
+"""Een binary bevat vaak symbolen: naamkaartjes zoals hier begint bereken_korting. De processor heeft ze niet nodig. Maar voor een debugger, de tool waarmee je een programma pauzeert en in het geheugen kijkt zoals in je IDE, voor een crashrapport en voor een reverse engineer zijn ze goud waard.
 
 Strip haalt ze weg, zoals de naambordjes van alle deuren. De kamers blijven, maar je zoekt zelf welke de keuken is.
 
@@ -317,11 +317,11 @@ A.append(slide('case-diablo', 'Strip vergeten: hoe Diablo terugkwam',
           col(card('Wat stond erin?', 'Namen van bestanden, functies, structuren en variabelen: alle naamkaartjes van de vorige slide.', size=29),
               card('Waarom is dat zo veel waard?', 'Namen en types raden kost **maanden**. Hier kon je ze opzoeken.', size=29),
               rood('Les voor jou', 'Eén vergeten debugbestand of **source map** in je release maakt al je strippen ongedaan.', size=29), gap=16), gap=32),
-"""Wat als je één bestand vergeet? Diablo is een Blizzard-klassieker uit 1996, de broncode werd nooit vrijgegeven. Maar op de Japanse PlayStation-versie uit 1998 stond per ongeluk een debugbestand met alle namen van bestanden, functies, structuren en variabelen.
+"""Wat als je één bestand vergeet? Diablo is een Blizzard-klassieker uit 1996, de broncode werd nooit vrijgegeven. Maar op de Japanse PlayStation-versie uit 1998 stond per ongeluk een debugbestand. Dat is een apart bestand met de symbolen, zodat een debugger namen kan tonen: hier alle namen van bestanden, functies, structuren en variabelen.
 
 Namen en types raden kost maanden, hier kon je ze opzoeken. Met dat woordenboek verscheen in 2018 Devilution: broncode die met de oude compiler exact de originele Diablo oplevert. Via DevilutionX draait Diablo nu op Linux, macOS, telefoons en consoles. Links een gevecht met de Butcher.
 
-De les: één vergeten debugbestand maakt al je strippen ongedaan. Bij een webapp is dat bijvoorbeeld een source map, die geminimaliseerde JavaScript terugkoppelt aan je code. Controleer altijd wat je echt levert.""",
+De les: één vergeten debugbestand maakt al je strippen ongedaan. Bij een webapp is dat bijvoorbeeld een source map. JavaScript wordt vaak geminificeerd: namen ingekort en spaties weggehaald, zodat het bestand kleiner is. Een source map koppelt die geminificeerde code terug aan je originele bestanden. Controleer altijd wat je echt levert.""",
 ["1998: Japanse PlayStation-Diablo bevat per ongeluk een bestand met alle namen",
  "2018: Devilution, broncode die exact Diablo oplevert; DevilutionX draait overal",
  "Namen raden kost maanden; hier lagen ze klaar",
@@ -348,7 +348,7 @@ A.append(slide('kb-re', 'Wat is reverse engineering?',
 
 Links legitieme redenen: malware analyseren, lekken vinden, ook in je eigen software, een update vergelijken met de vorige versie, samenwerken met een gesloten formaat of protocol, en oude software bewaren als de maker stopt. Meer daarover op de volgende slide.
 
-Rechts het misbruik: licenties en kopieerbeveiliging kraken, cheats bouwen, een product namaken. Hetzelfde gereedschap, een ander doel, daarom eindigen we met wat mag.
+Rechts het misbruik. Licenties en kopieerbeveiliging kraken: de controle verwijderen of omzeilen, zodat het programma werkt zonder dat je betaalt. Het resultaat heet een crack. Verder cheats bouwen en een product namaken. Hetzelfde gereedschap, een ander doel, daarom eindigen we met wat mag.
 
 De rode zin: het doel is begrijpen, niet de originele broncode terugkrijgen, want die krijg je bijna nooit. Voor het examen: de definitie en drie legitieme redenen.""",
 ["Definitie: afgewerkt product onderzoeken om te begrijpen hoe het werkt",
@@ -368,9 +368,9 @@ A.append(slide('kb-legaal', 'Waarom is reverse engineering nuttig?',
     + card('Leren', 'Begrijpen hoe goede software gebouwd is. Je **eigen** release onderzoeken zoals een aanvaller.', size=31)
     + '</div>'
     + p('Het is een **beroep**: malware-analist, pentester, beveiligingsonderzoeker, en bedrijven betalen **bug bounties** voor gevonden lekken.', 33, ROOD),
-"""Het meeste reverse-engineeringwerk is legaal en nuttig. Beveiligen: een antivirusbedrijf moet nieuwe malware begrijpen, en wie een lek eerst vindt, laat het herstellen. Laten samenwerken: LibreOffice opent Word-bestanden omdat mensen het formaat ontrafelden voor Microsoft het documenteerde, en Linux praat met Windows-netwerkschijven dankzij Samba.
+"""Het meeste reverse-engineeringwerk is legaal en nuttig. Beveiligen: een antivirusbedrijf moet nieuwe malware begrijpen, en wie een lek eerst vindt, laat het herstellen. Laten samenwerken: LibreOffice opent Word-bestanden omdat mensen het formaat ontrafelden voor Microsoft het documenteerde, en Linux praat met Windows-netwerkschijven dankzij Samba, een open-sourceprogramma dat de bestandsdeling van Windows nabouwt.
 
-Bewaren als een maker stopt: Flash, oude games, bedrijfssoftware. Herstellen: in Europa mag je een programma dat je rechtmatig hebt decompileren om een fout te verbeteren. Dat besliste het Europees Hof in 2021 in een Belgische zaak: Selor had software van een leverancier gedecompileerd, en dat mocht.
+Bewaren als een maker stopt: Flash, oude games, bedrijfssoftware. Herstellen: in Europa mag je een programma dat je rechtmatig hebt decompileren om een fout te verbeteren. Decompileren is machinecode terugvertalen naar leesbare code; hoe dat gaat, zien we zo. Dat besliste het Europees Hof in 2021 in een Belgische zaak: Selor, het toenmalige selectiebureau van de Belgische overheid, had software van een leverancier gedecompileerd, en dat mocht.
 
 Controleren: welke gegevens stuurt een app door, bedriegt een auto bij de uitlaattest? En leren.
 
@@ -396,11 +396,11 @@ A.append(slide('case-legaal', 'Drie keer reverse engineering voor het goede doel
                     'Hij bouwt na hoe Windows bestanden deelt',
                     'Vandaag in bijna elke **NAS** en in Linux: samenwerken met Windows'], 'groen', size=28), gap=24, align='stretch')
     + p('Drie keer hetzelfde gereedschap als een cracker, maar met een ander **doel**: stoppen, controleren, laten samenwerken.', 33, ROOD),
-"""Drie verhalen. WannaCry, mei 2017: ransomware op meer dan 200.000 computers in 150 landen, met uitgestelde operaties in Britse ziekenhuizen. Marcus Hutchins zag in de code een onbestaand webadres, registreerde het voor ongeveer 10 dollar, en de malware stopte: een kill switch.
+"""Drie verhalen. WannaCry, mei 2017: ransomware, malware die je bestanden versleutelt en losgeld vraagt, op meer dan 200.000 computers in 150 landen, met uitgestelde operaties in Britse ziekenhuizen. Marcus Hutchins zag in de code een onbestaand webadres, registreerde het voor ongeveer 10 dollar, en de malware stopte. Dat adres werkte als kill switch, een ingebouwde noodknop: bestond het adres, dan stopte de malware.
 
 Dieselgate: in 2014 maten Amerikaanse onderzoekers dat Volkswagen-diesels op de weg veel meer uitstootten dan in het labo, black-box, zonder in de software te kijken. In 2015 gaf Volkswagen bedrog toe voor ongeveer 11 miljoen auto's, en later vonden onderzoekers de code die een testbank herkent.
 
-Samba: begin jaren negentig bouwde Andrew Tridgell zonder documentatie Windows-bestandsdeling na door het netwerkverkeer pakket per pakket te bekijken. Vandaag zit het in bijna elke NAS.
+Samba: begin jaren negentig bouwde Andrew Tridgell zonder documentatie Windows-bestandsdeling na door het netwerkverkeer pakket per pakket te bekijken. Vandaag zit het in bijna elke NAS, een netwerkschijf thuis of op kantoor.
 
 Hetzelfde gereedschap als een cracker, met een ander doel.""",
 ["WannaCry 2017: 200.000+ pc's; Hutchins vindt onbestaand domein in de code → registreert → verspreiding stopt",
@@ -418,9 +418,9 @@ A.append(slide('kb-lagen', 'Van bytes naar iets leesbaars',
            ['Machinecode', '`1f 91 01 71`', 'Wat de processor uitvoert']], [18, 34, 48], 33)
     + row(card('Disassembler', 'Bytes → leesbare instructies. Betrouwbaar, maar laag niveau: duizenden kleine stapjes.', size=32),
           rood('Decompiler', 'Maakt er code van die op C lijkt. Handig, maar het is een **gok**: namen en types zijn verzonnen.', size=32), gap=32),
-"""Lees de tabel van onder naar boven. Onderaan machinecode: bytes van 0 tot 255, in hexadecimaal twee tekens per byte. Daar kan geen mens vlot iets mee.
+"""Lees de tabel van onder naar boven. Onderaan machinecode: bytes van 0 tot 255, in hexadecimaal, het zestientallig stelsel met 0 tot 9 en a tot f, twee tekens per byte. Daar kan geen mens vlot iets mee.
 
-Een disassembler vertaalt die bytes één op één naar assembly. Cmp is compare: vergelijk w9 met 100, en w9 is een register, een vakje in de processor zelf. Betrouwbaar, maar heel laag niveau.
+Een disassembler vertaalt die bytes één op één naar assembly: dezelfde instructies, maar als korte woorden die een mens kan lezen. Cmp is compare: vergelijk w9 met 100, en w9 is een register, een vakje in de processor zelf. Betrouwbaar, maar heel laag niveau.
 
 Een decompiler maakt er pseudocode van die op C lijkt. Klant werd arg0, het veld punten gewoon plaats twee, en groter dan 100 werd kleiner dan of gelijk aan 100, met de takken gewisseld. Hetzelfde gedrag, een andere vorm.
 
@@ -441,7 +441,7 @@ A.append(slide('kb-statisch', 'Lezen of laten draaien?',
     + p('In de praktijk wissel je af: **lezen** levert een vermoeden, **laten draaien** toetst het.', 34, ROOD),
 """Links static analysis: lezen zonder uitvoeren. Je ziet alles, ook zelden gebruikte code, en het is veilig, ook bij malware. Blinde vlek: versleutelde teksten en waarden die pas tijdens het draaien ontstaan. Voorbeeld: een verdachte bijlage lezen in plaats van openen, of AP-2026 dat leesbaar in ons bestand staat.
 
-Rechts dynamic analysis: laten draaien en meekijken, met een debugger en breakpoints, een profiler, logs of netwerkverkeer. Je ziet echte waarden, ook wat onderweg ontsleuteld wordt. Blinde vlek: enkel het pad dat loopt, en slimme malware houdt zich koest in een virtuele machine. Voorbeeld: bij GTA Online toonde een profiler welke twee functies alle tijd opslokten.
+Rechts dynamic analysis: laten draaien en meekijken. Met een debugger zet je breakpoints, punten waar het programma pauzeert zodat je de waarden kan bekijken. Een profiler meet in welke functies een programma zijn tijd doorbrengt. Of je bekijkt de logs en het netwerkverkeer. Je ziet echte waarden, ook wat onderweg ontsleuteld wordt. Blinde vlek: enkel het pad dat loopt, en slimme malware houdt zich koest in een virtuele machine, een gesimuleerde computer waarin analisten malware veilig laten draaien. Voorbeeld: bij GTA Online toonde een profiler welke twee functies alle tijd opslokten.
 
 Lezen geeft een vermoeden, draaien toetst het. Voor het examen: voor- en nadelen van beide, met een voorbeeld. Op de volgende slide: versleutelde gegevens.""",
 ["Statisch: lezen zonder uitvoeren; alles zien, veilig",
@@ -460,9 +460,9 @@ A.append(slide('kb-geheugen', 'Versleuteld op schijf, leesbaar in het geheugen',
     + row(groen('Wél veilig: de aanvaller heeft de sleutel niet', 'Je laptop met **BitLocker** of **FileVault**: de sleutel komt uit je wachtwoord of zit in een beveiligingschip. Een **dief** die de schijf uitbouwt, ziet enkel onzin.', size=29),
           rood('Niet veilig: de aanvaller draait het programma zelf', 'De sleutel zit **in de app**: een kortingscode, een API-sleutel, kopieerbeveiliging. Wie de app draait, heeft de sleutel. Je koopt enkel **tijd**.', size=29), gap=28, align='stretch')
     + p('Encryptie beschermt tegen wie de sleutel **niet** heeft. Wie het programma draait, heeft hem.', 34, ROOD),
-"""Stel dat je de kortingscode versleutelt. Om te vergelijken moet het programma ze ontsleutelen, dus zit de sleutel in het programma. Dan staat AP-2026 in het werkgeheugen: pauzeer met een debugger of maak een geheugendump, vaak met de sleutel erbij.
+"""Stel dat je de kortingscode versleutelt. Om te vergelijken moet het programma ze ontsleutelen, dus zit de sleutel in het programma. Dan staat AP-2026 in het werkgeheugen: pauzeer met een debugger of maak een geheugendump, een kopie van het werkgeheugen in een bestand, vaak met de sleutel erbij.
 
-Zinloos? Nee, het hangt af van wie de sleutel heeft. Links veilig: BitLocker of FileVault, met de sleutel uit je wachtwoord of een beveiligingschip. Een laptopdief ziet onzin, net als de cloudaanbieder bij bestanden die je zelf versleutelt. Rechts niet veilig: de aanvaller draait het programma zelf, dus de sleutel zit in de app, bij een kortingscode, API-sleutel of kopieerbeveiliging. Je koopt enkel tijd, het probleem van Denuvo.
+Zinloos? Nee, het hangt af van wie de sleutel heeft. Links veilig: BitLocker of FileVault, de schijfversleuteling van Windows en macOS, met de sleutel uit je wachtwoord of een beveiligingschip. Een laptopdief ziet onzin, net als de cloudaanbieder bij bestanden die je zelf versleutelt. Rechts niet veilig: de aanvaller draait het programma zelf, dus de sleutel zit in de app, bij een kortingscode, API-sleutel of kopieerbeveiliging. Je koopt enkel tijd, het probleem van Denuvo.
 
 Encryptie beschermt tegen wie de sleutel niet heeft, en wie het programma draait, heeft hem. Laat dus de server beslissen. Wanneer helpt versleutelen wel en wanneer niet? Dat moet je kunnen uitleggen.""",
 ["Op schijf versleuteld: lezen ziet onzin",
@@ -548,11 +548,11 @@ A.append(slide('case-matching', 'Super Mario 64: byte per byte terug',
     + row(card('Waarom lukte het net hier?', 'Nintendo compileerde de eerste versies **zonder optimalisatie**. De machinecode lijkt dus nog sterk op de broncode.', size=31),
           card('Een programma of het programma?', 'Exact dezelfde bytes, maar de **namen en het commentaar zijn verzonnen** door de fans.', size=31),
           rood('Nintendo, mei 2020', 'Takedowns tegen de pc-versie. De broncode, die je **eigen** game nodig heeft om te bouwen, bleef online.', size=31), gap=28, align='stretch'),
-"""Kan je toch het originele programma terugvinden? Bijna, met matching decompilation, en het bekendste voorbeeld is Super Mario 64. Fans, of soms een AI, schrijven C-code voor één functie en compileren die met de originele compiler uit 1996 en dezelfde instellingen. Zijn de bytes exact gelijk, dan de volgende functie, anders herschrijven. De compiler is de scheidsrechter, duizenden functies lang.
+"""Kan je toch het originele programma terugvinden? Bijna, met matching decompilation: broncode schrijven die na het compileren exact dezelfde bytes oplevert als het origineel. Het bekendste voorbeeld is Super Mario 64. Fans, of soms een AI, schrijven C-code voor één functie en compileren die met de originele compiler uit 1996 en dezelfde instellingen. Zijn de bytes exact gelijk, dan de volgende functie, anders herschrijven. De compiler is de scheidsrechter, duizenden functies lang.
 
 Het lukte omdat Nintendo de eerste versies zonder optimalisatie compileerde, dus de machinecode leek nog sterk op de broncode.
 
-Het resultaat is exact dezelfde game, maar niet het programma: namen en commentaar zijn verzonnen. In mei 2020 liet Nintendo de pc-versie offline halen, maar de broncode bleef, want bouwen vraagt je eigen exemplaar van de game. Deze aanpak komt terug bij de AI-agents.""",
+Het resultaat is exact dezelfde game, maar niet het programma: namen en commentaar zijn verzonnen. In mei 2020 liet Nintendo de pc-port offline halen, een versie voor de pc die fans met die broncode hadden gemaakt, maar de broncode bleef, want bouwen vraagt je eigen exemplaar van de game. Deze aanpak komt terug bij de AI-agents.""",
 ["Functie per functie: C schrijven → originele compiler → bytes vergelijken",
  "Lukte omdat Mario 64 niet geoptimaliseerd gecompileerd was",
  "Zelfde bytes, verzonnen namen",
@@ -571,7 +571,7 @@ A.append(slide('kb-ladder', 'De ladder: van bijna open naar heel moeilijk',
     + p('Het gaat niet om de taal, maar om **wat je levert**: bytecode met namen, of kale machinecode?', 33, ROOD),
 """Niveau 1 is bijna open: Java, Kotlin en C# leveren bytecode met de namen van klassen, methodes en velden, en Python en JavaScript lever je vaak als broncode. Op niveau 2 heten de namen a, b en c, zoals bij geminificeerde JavaScript en veel Android-apps, maar structuur en teksten blijven.
 
-Niveau 3: Go, Swift, Unity-games en WebAssembly leveren machinecode, maar de runtime houdt namen bij, bijvoorbeeld voor foutmeldingen. Niveau 4 is C en C++ zonder symbolen. Niveau 5 is gestripte Rust, door kopieën, inlining en extra controles. Niveau 6 is een eigen, geheime instructieset, zoals Denuvo en VMProtect.
+Niveau 3: Go, Swift, Unity-games en WebAssembly leveren machinecode, maar de runtime houdt namen bij, bijvoorbeeld voor foutmeldingen. Niveau 4 is C en C++ zonder symbolen. Niveau 5 is gestripte Rust, door kopieën, inlining en extra controles. Niveau 6: de code is omgezet naar een eigen, geheime instructieset. Een instructieset is de verzameling opdrachten die een processor begrijpt. Hier verzint de beschermer een eigen processor die niet bestaat, en enkel een meegeleverde interpreter begrijpt die opdrachten. Zo werken Denuvo en VMProtect, twee commerciële beschermingen. Meer daarover in deel vier.
 
 De les in het rood: niet de taal telt, maar wat je levert, bytecode met namen of kale machinecode. Een taal op de ladder plaatsen en uitleggen waarom, dat moet je kunnen.""",
 ["1: Java/C#/Python (namen in bytecode) · 2: namen weg · 3: Go/Swift/Unity (runtime bewaart namen)",
@@ -590,7 +590,7 @@ A.append(slide('case-minecraft', 'Minecraft: Java, verborgen namen en een ommeke
           rood('Leesbaar is geen open source', 'De licentie bleef dezelfde. Lezen kan, kopiëren mag niet zomaar.', size=31), gap=28, align='stretch'),
 """Een voorbeeld van niveau 1 en 2: Minecraft. De Java Edition werd vanaf 2009 geleverd met verborgen namen: a, b en c. Maar Java-bytecode bewaart structuur, types en teksten, dus de community las alles en raadde de namen zelf, bij elke versie opnieuw.
 
-In 2019 gaf Mojang de echte namen vrij onder een beperkte licentie, en sinds december 2025 zijn ze helemaal niet meer verborgen. Waarom? De enorme modding-community moest bij elke update opnieuw raden. Het verbergen kostte meer dan het opbracht.
+In 2019 gaf Mojang de echte namen vrij onder een beperkte licentie, en sinds december 2025 zijn ze helemaal niet meer verborgen. Waarom? De enorme modding-community, fans die uitbreidingen of mods voor het spel maken, moest bij elke update opnieuw raden. Het verbergen kostte meer dan het opbracht.
 
 Rechts in het rood: leesbaar is niet hetzelfde als open source. De licentie bleef dezelfde. Je mag de code lezen, maar niet zomaar kopiëren.""",
 ["2009: namen verborgen (a, b, c); community raadt ze zelf",

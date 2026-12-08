@@ -448,10 +448,12 @@ Een Android-app (APK) en een iPhone-app (IPA) zijn zip-bestanden. Wat je erin vi
 
 | Gebouwd met | Wat zit er in de app? | Hoe leesbaar? |
 |---|---|---|
-| Kotlin / Java (Android) | `classes.dex`: bytecode | Niveau 1 à 2: JADX geeft bijna de broncode, R8 verkort de namen |
+| Kotlin / Java (Android) | `classes.dex`: bytecode | Niveau 1: een decompiler (JADX) maakt er bijna de broncode van. Niveau 2 met R8: de namen worden `a`, `b`, `c` |
 | React Native | Een JavaScript-bundel, tegenwoordig vaak als Hermes-bytecode | Niveau 2: de logica en de teksten blijven |
 | Flutter | `libapp.so`: Dart, gecompileerd naar machinecode | Niveau 3 à 4: moeilijker, maar de teksten blijven leesbaar |
 | Swift (iOS) | Machinecode, door de App Store versleuteld | Niveau 3: op een gejailbreakt toestel te ontsleutelen, en Swift bewaart veel namen |
+
+**JADX** is een gratis decompiler voor Android-apps: je opent de APK en leest bijna de originele Java-code. **R8** is de optimizer die Android bij een release-build gebruikt. Hij gooit ongebruikte code weg en vervangt de namen van klassen en methodes door `a`, `b` en `c`, zoals minificeren bij JavaScript. De structuur en de teksten blijven, dus de app is nog altijd leesbaar, alleen trager te begrijpen.
 
 Bij elke app zitten ook een manifest (`AndroidManifest.xml` of `Info.plist`) met de rechten en vaak de adressen van servers, en alle resources: teksten, afbeeldingen en configuratiebestanden.
 
@@ -461,7 +463,7 @@ Met een proxy zoals **mitmproxy** of **HTTP Toolkit** zie je elk verzoek dat een
 
 > **Case: sleutels in apps.** Cybernews pakte eind 2024 156.080 iOS-apps uit: in **71%** stond minstens één geheim in de code. De meeste waren onschuldig, maar er zaten ook 19 geheime Stripe-sleutels tussen, en 2.218 slecht beveiligde Firebase-databanken met samen 19,8 miljoen records. Symantec vond in 2022 AWS-sleutels in **1.859** apps, waarvan 77% nog werkte. Vijf bankapps deelden dezelfde bibliotheek, waardoor meer dan 300.000 digitale vingerafdrukken bereikbaar waren. Geen geavanceerd reverse engineering: de app uitpakken en naar teksten zoeken volstond.
 
-**Wat doe je als ontwikkelaar?** Zet geen geheime sleutels in de app; publieke sleutels mogen, als de regels op de server kloppen. Heb je een geheime sleutel nodig, laat dan je eigen server de aanroep doen. Zet geen source maps online en zet R8 aan op Android. Lekt er toch een sleutel, trek hem dan in: de oude versie van je app staat nog op duizenden telefoons.
+**Wat doe je als ontwikkelaar?** Zet geen geheime sleutels in de app; publieke sleutels mogen, als de regels op de server kloppen. Heb je een geheime sleutel nodig, laat dan je eigen server de aanroep doen. Zet geen source maps online en zet R8 aan op Android, zodat de namen kort en nietszeggend worden. Lekt er toch een sleutel, trek hem dan in: de oude versie van je app staat nog op duizenden telefoons.
 
 ---
 

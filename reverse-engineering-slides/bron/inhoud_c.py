@@ -69,9 +69,9 @@ C.append(slide('kb-pqc', 'Post-quantum: vandaag versleuteld, morgen gelezen',
             card('Hoe erg is het?', 'Officieel: "geen onmiddellijke en wijdverspreide dreiging". Experts lezen het verschillend, van "ga uit van RSA en elliptische curves" tot "RSA is niet gebroken".', size=25),
             card('En in Europa?', 'Elke lidstaat begint tegen **eind 2026**. Kritieke infrastructuur moet over zijn tegen **eind 2030**.', size=25), gap=16), gap=36, align='stretch')
     + p('**Crypto-agility**: weet **welke** crypto je gebruikt, en zorg dat je ze met een gewone update kan **vervangen**.', 30, ROOD),
-"""Begin december 2026 in het nieuws: post-quantum cryptografie. HTTPS gebruikt RSA of elliptische curves voor sleutels en handtekeningen, en een grote quantumcomputer kan die breken, linksboven. Die bestaat nog niet, maar met harvest now, decrypt later slaat een aanvaller nu medische gegevens op en leest ze over tien jaar. AES-256 blijft veilig.
+"""Begin december 2026 in het nieuws: post-quantum cryptografie. HTTPS gebruikt RSA of elliptische curves om een sleutel af te spreken en voor handtekeningen, het bewijs dat je echt met die server praat. Dat is asymmetrische cryptografie, met een publieke en een private sleutel. Een grote quantumcomputer, een computer die rekent met quantumtoestanden, kan die breken, linksboven. Die bestaat nog niet, maar met harvest now, decrypt later slaat een aanvaller nu medische gegevens op en leest ze over tien jaar. Symmetrische encryptie zoals AES-256, met één gedeelde sleutel, blijft veilig.
 
-Linksonder: NIST publiceerde in 2024 ML-KEM voor sleutels en ML-DSA voor handtekeningen, in TLS hybride naast de klassieke, als twee sloten op je deur. Chrome, Cloudflare en rustls doen dat standaard.
+Linksonder: NIST, het Amerikaanse standaardeninstituut, publiceerde in 2024 ML-KEM voor sleutels en ML-DSA voor handtekeningen. In TLS, het protocol achter HTTPS, gebruik je ML-KEM hybride naast de klassieke X25519, als twee sloten op je deur. Chrome, Cloudflare en rustls, een TLS-bibliotheek in Rust, doen dat standaard.
 
 Rechtsboven: op 2 december 2026 vroeg de NSA om onmiddellijk te versnellen, nadat AI-bedrijven ontdekkingen meldden die sommige cryptografie raken. Welke is onbekend, officieel is er geen wijdverspreide dreiging. Europa, rechtsonder: lidstaten beginnen eind 2026, kritieke infrastructuur is over eind 2030.
 
@@ -104,7 +104,7 @@ strings app | grep -o 'ring-0\\.[0-9.]*' | sort -u''', 'bash', 25),
 
 Bovenaan: rustls kiest sinds mei 2025 standaard post-quantum, cargo sinds augustus 2025 vanaf 1.89, behalve op Windows. Na het NSA-advies kwam op 3 december rustls 0.23.48, altijd post-quantum als de andere kant het kan, en op 4 december crates.io.
 
-Linksonder de valkuil: wie met default-features = false de standaardfeatures uitzet, verliest stil ook prefer-post-quantum. En ring ondersteunt geen post-quantum: overstappen, raadt de Foundation aan. Rechts: cargo tree -i toont wie ring binnentrekt. Enkel een binary? Rust verraadt zijn crates, dus strings plus grep op ring en een versienummer.
+Linksonder de valkuil. Features zijn optionele onderdelen van een crate die je aan- of uitzet. Wie met default-features = false de standaardfeatures uitzet, verliest stil ook prefer-post-quantum. En ring ondersteunt geen post-quantum: overstappen, raadt de Foundation aan. Rechts: cargo tree -i toont wie ring binnentrekt. Enkel een binary? Rust verraadt zijn crates, dus strings, een commando dat alle leesbare teksten uit een bestand haalt, plus grep op ring en een versienummer.
 
 In het groen: wat een aanvaller helpt, helpt jou controleren. Reverse engineering is ook een auditinstrument.""",
 ["rustls standaard PQ sinds 05/2025; cargo 1.89 (niet Windows)",
@@ -204,7 +204,7 @@ C.append(slide('case-decompdev', 'decomp.dev stopt: decompileren is geen jarenwe
 
 Midden: begin 2026 kenden modellen de communitytools al, maar vroegen opkuis en speelden soms vals, met code die niemand zo zou schrijven. Nieuwere modellen testen met eigen scripts varianten tot de bytes kloppen, zoeken namen in debuginformatie en zijn sneller en goedkoper.
 
-Rechts: het stopt omdat AI zo goed werkt. Forks werden door AI afgemaakt zonder bij te dragen, halfwerkende pc-ports verschenen, en de ranglijst werd een hol cijferspel van verbrande tokens. Overzicht en nieuwe projecten zijn uit, bestaande pagina's blijven.
+Rechts: het stopt omdat AI zo goed werkt. Forks werden door AI afgemaakt zonder bij te dragen, halfwerkende pc-ports verschenen, en de ranglijst werd een hol cijferspel van verbrande tokens, de eenheden waarin je betaalt voor een AI-model. Overzicht en nieuwe projecten zijn uit, bestaande pagina's blijven.
 
 In rood: met begeleiding, menselijke input en code review helpt AI enorm. Decompileren is bijna triviaal, het moeilijke is kwaliteit, community en wat mag, zoals bij GTA VI. En wat als je niet meer in de code hoeft te kijken?""",
 ["decomp.dev (2024): overzicht van matching-decompilation-projecten, voortgang per game",
@@ -260,7 +260,7 @@ C.append(slide('kb-cleanroom', 'Clean room: twee teams en een muur',
           rood('3. De grens', 'Is een bestand in de **installatiemap** lezen nog observeren?', size=29), gap=24, align='stretch'),
 """Clean room organiseert een team zodat je kan bewijzen dat je niets kopieerde. Bovenaan: team A beschrijft het gedrag van het origineel zonder code. De muur, vaak een jurist, houdt code en namen tegen. Team B zag het origineel nooit en bouwt met die beschrijving.
 
-Auteursrecht beschermt code, niet het idee: een detective die een moord oplost is van niemand, de tekst van het boek wel. In 1984 bouwde Phoenix zo een BIOS zoals die van IBM: de start van IBM-compatibele pc's.
+Auteursrecht beschermt code, niet het idee: een detective die een moord oplost is van niemand, de tekst van het boek wel. In 1984 bouwde het bedrijf Phoenix zo een BIOS, het programmaatje dat een pc opstart, zoals die van IBM: de start van IBM-compatibele pc's.
 
 Met AI-agents komen drie vragen, in rood, en die zijn examenstof. Geheugen: zat originele of gelekte code in de trainingsdata, dan was team B nooit schoon. De muur: wie controleert de agent? Clean room claimen bewijst niets. De grens: een venster bekijken is observeren, de installatiemap openen niet meer zo duidelijk.
 
@@ -310,9 +310,9 @@ C.append(slide('case-photocraft-muur', 'De muur van PhotoCraft, en de barsten er
     + p('Hun eigen regel: "A statement that code is clean-room is **not evidence**."', 33, ROOD),
 """Twee soorten agents, en nooit één agent in beide rollen. Links de Observer: bedient Photoshop en beschrijft enkel het venster, nooit de installatiemap. Rechts de Implementer: bouwt met die beschrijving en publieke documentatie, zonder Photoshop en zonder onthouden modelkennis erover.
 
-Linksonder het slimste stuk: een PSD bevat de lagen én het eindbeeld van Photoshop, dus elke PSD is een gratis test, het oracle. Op hun testbestanden klopt het voor 145 van de 258.
+Linksonder het slimste stuk: een PSD, het bestandsformaat van Photoshop, bevat de lagen én het eindbeeld van Photoshop, dus elke PSD is een gratis test, het oracle. Op hun testbestanden klopt het voor 145 van de 258.
 
-De barsten, onderaan midden: om voortgang te meten lazen ze installatiebestanden, zoals de sneltoetsenlijst, naar eigen zeggen enkel daarvoor. Net wat de Observer niet mag. Rechtsonder IQ Source: scheiding niet gedocumenteerd, maar ook geen bewijs van schending.
+De barsten, onderaan midden: om voortgang te meten lazen ze installatiebestanden, zoals de sneltoetsenlijst, naar eigen zeggen enkel daarvoor. Net wat de Observer niet mag. Rechtsonder IQ Source, een bedrijf dat het project analyseerde: scheiding niet gedocumenteerd, maar ook geen bewijs van schending.
 
 Hun eigen regel in rood: a statement that code is clean-room is not evidence. Clean room toon je aan, het is geen badge in een README. En waarom allemaal in Rust?""",
 ["Observer: bedient Photoshop, enkel beschrijving, niets uit installatie",
