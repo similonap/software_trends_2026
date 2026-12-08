@@ -50,6 +50,12 @@ __pycache__/
 /*-slides/ingesproken/build/
 /*-slides/ingesproken/maak.log
 /*-slides/ingesproken-*.mp4
+# HyperFrames-variant (reverse-engineering-slides): gegenereerd door ingesproken/bouw_video.py
+/*-slides/ingesproken/index.html
+/*-slides/ingesproken/compositions/
+/*-slides/ingesproken/assets/fonts/
+/*-slides/ingesproken/.hyperframes/
+/*-slides/ingesproken/renders/
 
 # --- HyperFrames-video's (supply-chain/videos): caches, ingesproken audio, renders ---
 /supply-chain/videos/*/.waveform-cache/

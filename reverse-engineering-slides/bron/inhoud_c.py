@@ -7,9 +7,11 @@ C = []
 
 # ------------ Trend 1: AI-agents ------------
 C.append(divider('div-ai', 'Trend 1', 'AI-agents als reverse engineers', 'Hoe goed zijn ze echt?',
-"""Dan de eerste trend.
+"""De eerste trend: AI-agents als reverse engineers.
 
-Al het gereedschap dat we zagen, vroeg tot voor kort een ervaren mens met jaren oefening. Nu bedienen AI-agents dat gereedschap. Een taalmodel is net goed in wat een klassieke decompiler niet kan: betekenis geven, namen raden, en uitleggen wat een functie doet. Maar hoe goed zijn die agents echt?""",
+Gereedschap zoals Ghidra vroeg tot voor kort jaren oefening. Nu bedient een agent het: een taalmodel dat zelf tools oproept en stap voor stap een taak afwerkt. Zo'n model kan net wat een decompiler niet kan: betekenis geven, namen raden, uitleggen wat een functie doet.
+
+Maar hoe goed zijn die agents echt?""",
 ["Agents bedienen nu het gereedschap",
  "Sterk in betekenis geven",
  "→ Hoe goed zijn ze?"]))
@@ -20,15 +22,13 @@ C.append(slide('kb-ai', 'Hoe goed zijn AI-agents?',
     + row(groot_getal('88%', 'van 100 echte lekken **gevonden** door de beste agent', size=104),
           groot_getal('20%', 'omgezet in iets dat **echt werkt** (een exploit)', size=104), gap=48)
     + p('**Begrijpen lukt veel vaker dan correct doen.** Wat een agent zegt, moet je **controleren**.', 36, ROOD),
-"""Twee studies uit het najaar van 2026 geven een antwoord.
+"""Twee studies uit het najaar van 2026. Bovenaan Humans versus Machines, oktober 2026: negen AI-modellen tegen 48 professionele analisten. De drie sterkste modellen scoorden zoals de tien beste mensen, in ongeveer tien minuten in plaats van meer dan een uur. Zwakkere modellen scoorden bijna niets. Mensen herlezen voortdurend, agents verzamelen vooral nieuwe code.
 
-In de eerste studie, bovenaan, kregen negen AI-modellen dezelfde opgaven als 48 menselijke analisten. De drie sterkste modellen scoorden even goed als de beste mensen, en ze deden het in ongeveer tien minuten in plaats van meer dan een uur. Zwakkere modellen scoorden bijna niets.
+Dan CyberBinGym, november 2026: honderd echte lekken, enkel het gecompileerde programma. De beste agent vond het lek in 88%, maar een werkende exploit, code die het lek echt misbruikt, lukte maar in 20%.
 
-Het interessantste is hoe ze werkten. Mensen keren voortdurend terug naar code die ze al gezien hebben. Agents verzamelen vooral nieuwe code, en herlezen zelden wat ze al zagen.
+De les in het rood: begrijpen lukt veel vaker dan correct doen. Plausibel is niet juist, dus je controleert wat een agent zegt. Dat moet je kunnen uitleggen.
 
-De tweede studie zie je in de twee getallen eronder. Die gaf agents honderd echte beveiligingslekken in programma's zonder broncode. De beste agent vond het lek in 88 procent van de gevallen. Maar er iets mee doen dat echt werkt, een exploit, lukte maar in 20 procent.
-
-De les staat onderaan. Begrijpen lukt veel vaker dan correct doen. Een agent geeft een plausibele uitleg, maar plausibel is niet hetzelfde als juist. Wat een agent zegt, moet je dus controleren. Hoe je dat kan organiseren, zien we straks bij REA.""",
+Hoe je dat organiseert, zien we bij REA. Eerst een gevolg van die 88%.""",
 ["Sterkste 3 modellen = beste mensen, maar ± 10 min i.p.v. > 1 uur; zwakke bijna 0",
  "Mensen herlezen, agents verzamelen",
  "88% lekken gevonden, 20% werkende exploit",
@@ -44,21 +44,77 @@ C.append(slide('kb-patch', 'Patches verraden lekken: update snel',
     + row(card('Vroeger: werk voor een expert', 'Patch diffing vroeg een ervaren analist. Toch bestaat al lang het gezegde **Patch Tuesday, Exploit Wednesday**.', size=29),
           rood('Nu: AI versnelt het', 'In CyberBinGym (2026) kregen agents echte patches. De beste vond het lek in **88%** van de gevallen, en bouwde in **20%** een werkende aanval.', size=29), gap=28, align='stretch')
     + p('Als gebruiker: **update snel**. Als ontwikkelaar: zorg dat je updates **snel en automatisch** bij je gebruikers komen.', 33, ROOD),
-"""Eerst een gevolg dat jullie allemaal raakt, als gebruiker en als ontwikkelaar: patches verraden lekken.
+"""Patches verraden lekken. Bovenaan: een maker herstelt een lek met een update, en een aanvaller legt oude en nieuwe versie naast elkaar. Patch diffing is git diff op gecompileerde code: BinDiff toont welke functies veranderden, vaak één nieuwe controle, en die wijst het lek aan. Wie niet updatet, is een doelwit.
 
-Volg de vier stappen bovenaan. Een maker vindt een lek en brengt een update uit. Goed nieuws, zou je denken. Maar een aanvaller legt de oude en de nieuwe versie naast elkaar. Dat heet patch diffing, en een tool als BinDiff, die we bij het gereedschap zagen, toont precies welke functies veranderd zijn. Vaak is dat één nieuwe controle: is deze lengte niet te groot, is deze gebruiker wel ingelogd. En die controle wijst exact aan waar het lek zat. Vanaf dan is iedereen die nog niet geüpdatet heeft, een doelwit.
+Linksonder: vroeger vroeg dat een ervaren analist, en toch gold al Patch Tuesday, Exploit Wednesday: dinsdag de maandelijkse updates van Microsoft, woensdag de eerste aanvallen.
 
-Links: vroeger vroeg dat een ervaren analist. Toch kende de sector al lang het gezegde Patch Tuesday, Exploit Wednesday. Op dinsdag brengt Microsoft zijn maandelijkse updates uit, en op woensdag duiken de eerste aanvallen op.
+Rechtsonder: nu doen agents dat. In CyberBinGym vond de beste agent het lek in 88% en bouwde in 20% meteen een aanval. Automatisch, voor elke patch, en elk jaar beter.
 
-Rechts: en nu doen agents dat werk. Dat is de tweede studie van de vorige slide, CyberBinGym. Agents kregen echte patches, zonder broncode. De beste agent vond het lek in 88 procent van de gevallen, en bouwde in 20 procent meteen een werkende aanval. Twintig procent lijkt weinig, maar het gebeurt automatisch, voor elke patch, en het wordt elk jaar beter.
-
-Wat betekent dat? Als gebruiker: update snel. Het venster tussen een update en de eerste aanval wordt korter. En als ontwikkelaar: zorg dat je updates snel en automatisch bij je gebruikers komen. Een app die je pas maanden later bijwerkt, of een server die je pas bij het volgende onderhoud patcht, is een open deur.""",
+Dus: als gebruiker update je snel, als ontwikkelaar laat je updates snel en automatisch uitrollen. Een server die je pas bij het volgende onderhoud patcht, is een open deur.""",
 ["Update → patch diffing (BinDiff) → nieuwe controle wijst het lek aan → wie niet updatete, is doelwit",
  "Patch Tuesday, Exploit Wednesday",
  "CyberBinGym: agents vinden het lek in 88%, werkende aanval in 20%",
  "Gebruiker: update snel. Ontwikkelaar: snelle, automatische updates",
  "Examen: waarom een patch een aanwijzing is",
- "→ REA: gereedschap voor agents"], kern=True, bron='arXiv 2611.10723 (CyberBinGym, 11/2026)'))
+ "→ Post-quantum: AI en de crypto van vandaag"], kern=True, bron='arXiv 2611.10723 (CyberBinGym, 11/2026)'))
+
+C.append(slide('kb-pqc', 'Post-quantum: vandaag versleuteld, morgen gelezen',
+    row(col(lijstkaart('Het probleem', ['**RSA** en **elliptische curves** (sleutels uitwisselen, handtekeningen) breken met een grote **quantumcomputer**',
+                                        '**Harvest now, decrypt later**: wie nu versleuteld verkeer opslaat, leest het later',
+                                        'Symmetrische encryptie zoals **AES-256** blijft veilig'], 'rood', 25),
+            lijstkaart('De oplossing', ['Nieuwe NIST-standaarden (2024): **ML-KEM** om sleutels uit te wisselen, **ML-DSA** voor handtekeningen',
+                                        '**Hybride** in TLS: X25519 + ML-KEM. Breekt er één, dan houdt de andere stand',
+                                        'Chrome, Cloudflare en rustls doen dat al standaard'], 'groen', 25), gap=16),
+        col(card('Nieuws: 2 december 2026', 'De NSA vraagt de overstap **onmiddellijk** te versnellen. Aanleiding: AI-bedrijven meldden "ontdekkingen" die **sommige** cryptografie raken. Welke, werd niet gezegd.', size=25),
+            card('Hoe erg is het?', 'Officieel: "geen onmiddellijke en wijdverspreide dreiging". Experts lezen het verschillend, van "ga uit van RSA en elliptische curves" tot "RSA is niet gebroken".', size=25),
+            card('En in Europa?', 'Elke lidstaat begint tegen **eind 2026**. Kritieke infrastructuur moet over zijn tegen **eind 2030**.', size=25), gap=16), gap=36, align='stretch')
+    + p('**Crypto-agility**: weet **welke** crypto je gebruikt, en zorg dat je ze met een gewone update kan **vervangen**.', 30, ROOD),
+"""Begin december 2026 in het nieuws: post-quantum cryptografie. HTTPS gebruikt RSA of elliptische curves voor sleutels en handtekeningen, en een grote quantumcomputer kan die breken, linksboven. Die bestaat nog niet, maar met harvest now, decrypt later slaat een aanvaller nu medische gegevens op en leest ze over tien jaar. AES-256 blijft veilig.
+
+Linksonder: NIST publiceerde in 2024 ML-KEM voor sleutels en ML-DSA voor handtekeningen, in TLS hybride naast de klassieke, als twee sloten op je deur. Chrome, Cloudflare en rustls doen dat standaard.
+
+Rechtsboven: op 2 december 2026 vroeg de NSA om onmiddellijk te versnellen, nadat AI-bedrijven ontdekkingen meldden die sommige cryptografie raken. Welke is onbekend, officieel is er geen wijdverspreide dreiging. Europa, rechtsonder: lidstaten beginnen eind 2026, kritieke infrastructuur is over eind 2030.
+
+In rood: crypto-agility, cryptografie vervangen met een gewone update. Wat gebruikte jouw laatste project? (Laat even nadenken.) Harvest now, decrypt later moet je kunnen uitleggen.""",
+["RSA en elliptische curves breken met een grote quantumcomputer (bestaat nog niet)",
+ "Harvest now, decrypt later: nu opslaan, later lezen; AES-256 blijft veilig",
+ "NIST 2024: ML-KEM, ML-DSA; hybride in TLS (X25519 + ML-KEM)",
+ "02/12/2026 NSA: onmiddellijk versnellen, na meldingen van AI-bedrijven; officieel geen acute dreiging",
+ "EU: start eind 2026, kritieke infrastructuur eind 2030",
+ "Crypto-agility: weten wat je gebruikt, kunnen vervangen",
+ "Examen: harvest now, decrypt later en waarom je nu al overstapt",
+ "→ Case: Rust en post-quantum"], kern=True,
+    bron='NSA-advies (02/12/2026), via Breaking Defense en The Quantum Insider; NIST FIPS 203/204 (08/2024); Europese Commissie, PQC-roadmap (06/2025)'))
+
+C.append(slide('case-pqc-rust', 'Rust en post-quantum: wat zit er in jouw dependencies?',
+    tijdlijn([('05/2025', '**rustls** kiest standaard post-quantum'),
+              ('08/2025', '**cargo** 1.89 ook (niet op Windows)'),
+              ('02/12/2026', 'Het NSA-advies'),
+              ('03/12/2026', 'rustls 0.23.48: **altijd** post-quantum als het kan'),
+              ('04/12/2026', '**crates.io** volgt')], 24)
+    + row(col(rood('De valkuil', 'Veel crates zetten `default-features = false`. Zo viel de feature `prefer-post-quantum` **stil** weg, zonder dat iemand het merkte.', size=27),
+              rood('ring: geen post-quantum', 'Een populaire crypto-crate **zonder** post-quantum. Advies van de Rust Foundation: stap over.', size=27), gap=20),
+          col(code('''# je eigen project: wie gebruikt ring?
+cargo tree -i ring
+
+# een binary die je kreeg (deel 3)
+strings app | grep -o 'ring-0\\.[0-9.]*' | sort -u''', 'bash', 25),
+              groen('Rust verraadt zijn crates', 'Crate-namen en versies staan in de binary. Handig voor een aanvaller, maar ook voor een **audit**.', size=27), gap=20, flex='1.3'), gap=36, align='stretch'),
+"""De Rust Foundation schreef op 4 december 2026 hoe zo'n overstap eruitziet. Een crate is een Rust-bibliotheek, cargo de bouwtool zoals npm, crates.io de centrale plaats.
+
+Bovenaan: rustls kiest sinds mei 2025 standaard post-quantum, cargo sinds augustus 2025 vanaf 1.89, behalve op Windows. Na het NSA-advies kwam op 3 december rustls 0.23.48, altijd post-quantum als de andere kant het kan, en op 4 december crates.io.
+
+Linksonder de valkuil: wie met default-features = false de standaardfeatures uitzet, verliest stil ook prefer-post-quantum. En ring ondersteunt geen post-quantum: overstappen, raadt de Foundation aan. Rechts: cargo tree -i toont wie ring binnentrekt. Enkel een binary? Rust verraadt zijn crates, dus strings plus grep op ring en een versienummer.
+
+In het groen: wat een aanvaller helpt, helpt jou controleren. Reverse engineering is ook een auditinstrument.""",
+["rustls standaard PQ sinds 05/2025; cargo 1.89 (niet Windows)",
+ "Na NSA-advies: rustls 0.23.48 (03/12), crates.io (04/12)",
+ "Valkuil: default-features = false → prefer-post-quantum stil weg",
+ "ring: geen PQ → overstappen",
+ "cargo tree -i ring; strings op een binary (Rust verraadt crates)",
+ "RE als auditinstrument",
+ "→ REA: gereedschap voor agents"],
+    bron='Rust Foundation, "Rust, Post-Quantum Cryptography, and You" (04/12/2026, bijgewerkt 05/12/2026)', case='Rust'))
 
 C.append(slide('kb-rea', 'REA: gereedschap voor agents',
     flow(card('Jij', 'Een vraag: "waar staat de kortingscode?"', size=30),
@@ -69,15 +125,13 @@ C.append(slide('kb-rea', 'REA: gereedschap voor agents',
           card('De MCP-server', 'De **tools** zelf, die een agent kan oproepen. Je kent MCP uit de les over GraphQL.', size=31),
           rood('Misverstand', 'REA **decompileert zelf niets**. Het stuurt andere tools aan.', size=31), gap=28, align='stretch')
     + p('Open source (MIT), sinds april 2026, razend populair. Populair zegt iets over **aandacht**, niet over **kwaliteit**.', 30, '#595959'),
-"""REA staat voor Reverse Engineer Anything. Het is een open-sourceproject van dit jaar dat reverse-engineeringtools beschikbaar maakt voor AI-agents.
+"""REA, Reverse Engineer Anything, is een open-sourceproject uit april 2026 dat reverse-engineeringtools beschikbaar maakt voor agents.
 
-Bovenaan zie je hoe het werkt. Jij stelt een vraag, bijvoorbeeld: waar staat de kortingscode in dit programma? De agent leest eerst de skill. Dat is een map met instructies die zegt welke tool bij welk bestand hoort, en hoe je iets bewijst. REA geeft de tools aan de agent via MCP. Dat protocol ken je uit de les over GraphQL: zo ontdekt een agent welke tools er zijn, en kan hij ze oproepen. En dan doen de bestaande tools het echte werk: Ghidra, Hopper, IDA en JADX, die je net zag.
+Bovenaan: je vraagt waar de kortingscode staat. De agent leest eerst de skill, Markdown-instructies over welke tool bij welk bestand hoort en hoe je iets bewijst: een handleiding voor een nieuwe collega. REA geeft de tools via MCP, bekend uit de les over GraphQL, en Ghidra, Hopper, IDA en JADX doen het echte werk.
 
-Hou de twee onderdelen goed uit elkaar. De skill bestaat uit instructies en voert zelf niets uit. De MCP-server bevat de tools.
+In het midden: de skill voert niets uit, de MCP-server bevat de tools die wel iets doen. Dat verschil moet je kunnen uitleggen. Rechts: REA decompileert zelf niets, het is een laag ertussen.
 
-En dan het grootste misverstand: REA decompileert zelf niets. Het is een laag tussen de agent en het bestaande gereedschap.
-
-Het project is razend populair op GitHub. Maar populariteit meet aandacht, geen kwaliteit. Of het ook beter werkt, zien we op de volgende slide.""",
+Onderaan: MIT-licentie en razend populair op GitHub, maar populariteit meet aandacht, geen kwaliteit. Of het beter werkt, zien we op de volgende slide.""",
 ["Jij → agent (leest skill) → REA (tools via MCP) → Ghidra/Hopper/IDA/JADX",
  "Skill = instructies; MCP-server = tools",
  "REA decompileert zelf niets",
@@ -97,15 +151,13 @@ C.append(slide('kb-evidence', 'Controleerbaar is niet hetzelfde als juist',
     + spacer()
     + row(groen('Wat REA wel geeft', 'Je kan **nakijken** waar een bewering vandaan komt.', size=32),
           rood('Wat het niet geeft', 'Een garantie dat de bewering **klopt**. Meer tools ≠ beter resultaat.', size=32), gap=28, align='stretch'),
-"""Kan je zo'n agent dan vertrouwen? REA probeert dat op te lossen met wat het evidence noemt: bewijsmateriaal.
+"""Kan je een agent vertrouwen? REA geeft evidence bij elk resultaat, links: welk bestand, met een hash, een vingerafdruk die volledig verandert bij één andere byte. Welke tool. Gezien, berekend of vermoed. En wat het niet bewijst.
 
-Links zie je wat elk resultaat erbij zegt. Over welk bestand het gaat, exact, met een hash: een soort vingerafdruk van het bestand. Welke tool het zegt. Of het iets is dat gezien werd, berekend werd, of enkel vermoed. En wat het niet bewijst.
+In het groen: je kan nakijken waar een bewering vandaan komt. Rechtsonder: controleerbaar is niet juist. Een tool vergist zich, een agent blaast een vermoeden op tot conclusie.
 
-Dat is waardevol: je kan nakijken waar een bewering vandaan komt. Maar controleerbaar is niet hetzelfde als juist. Een tool kan zich vergissen, en een agent kan een vermoeden opblazen tot een conclusie.
+Rechtsboven: een onafhankelijk team deed 482 runs met en zonder REA. Met REA lukte het niet vaker en duurde het ongeveer dubbel zo lang. Een ander project haalde met een kort instructiebestand en gewone commando's bijna dezelfde score. Klein en over oudere versies, maar meer tools geven niet vanzelf een beter resultaat.
 
-Rechts de nuchtere metingen. Een onafhankelijk team deed 482 runs, met en zonder REA. Met REA lukten de opgaven niet vaker, en het duurde ongeveer dubbel zo lang. Een ander project gaf een agent enkel een kort instructiebestand en gewone commando's, en haalde bijna dezelfde score. Beide metingen zijn klein en gaan over oudere versies. Maar de les is duidelijk: meer tools geven niet vanzelf een beter resultaat.
-
-Onthoud dus: controleerbaar is niet hetzelfde als juist. Dat komt straks bij PhotoCraft nog eens terug.""",
+Dat leg je op het examen uit met een voorbeeld, en deze metingen zijn er een goed. Het komt terug bij PhotoCraft.""",
 ["Evidence: welk bestand (hash), welke tool, gezien/berekend/vermoed, wat het niet bewijst",
  "482 runs: geen betere slaagkans, ± dubbel zo traag; kort instructiebestand bijna even goed",
  "Controleerbaar ≠ juist; meer tools ≠ beter",
@@ -120,15 +172,13 @@ C.append(slide('case-snowboard', 'Waar agents wél uitblinken: een N64-game',
            groen('Klopt het?', 'Ja: bewaren. Nee: opnieuw, of naar een mens', size=31))
     + row(groen('Waarom werkt het hier?', 'De compiler is een **automatische scheidsrechter**: een poging is juist of fout. Een agent die gokt, wordt meteen betrapt.', size=30),
           rood('Maar', 'Identieke bytes is nog geen **begrip**: veel namen zijn nog nietszeggend.', size=30), gap=28, align='stretch'),
-"""Waar werken agents dan wel uitstekend? Denk terug aan de matching decompilation van Mario 64: C-code schrijven die exact dezelfde bytes oplevert als het origineel.
+"""Waar blinken agents wel uit? Matching decompilation zoals bij Mario 64: C-code die met de originele compiler exact dezelfde bytes geeft.
 
-Chris Lewis liet dat werk doen door AI-agents, voor de Nintendo 64-game Snowboard Kids. In het midden zie je de lus. Een agent krijgt één functie en schrijft er C-code voor. De originele compiler compileert die code, en het resultaat wordt byte per byte vergeleken met het origineel. Klopt het, dan wordt het bewaard. Zo niet, dan probeert de agent opnieuw, of gaat de functie naar een mens. Met vier agents tegelijk was de game na 84 dagen volledig gedecompileerd. Slechts 4,8 procent van de functies had nog een mens nodig.
+Chris Lewis liet agents dat doen voor de Nintendo 64-game Snowboard Kids. De lus in het midden: C-code voor één functie, compileren, byte per byte vergelijken. Klopt het, bewaren, anders opnieuw of naar een mens. Bovenaan: met vier agents was de game na 84 dagen volledig gedecompileerd, en slechts 4,8% van de functies had een mens nodig.
 
-Waarom werkt het hier zo goed, terwijl agents elders vaak falen? Omdat de compiler een automatische scheidsrechter is. Een poging is juist of fout, en de machine controleert dat zelf. Een agent die gokt, wordt meteen betrapt.
+Linksonder waarom: de compiler is een automatische scheidsrechter. Een gokkende agent wordt meteen betrapt, terwijl in de studies niemand een plausibele uitleg automatisch kon nakijken. Rechtsonder: identieke bytes is geen begrip, veel namen zeggen niets en een mens moet de betekenis geven.
 
-Maar identieke bytes is nog geen begrip. Veel namen zijn nog nietszeggend, en een mens moet de betekenis nog geven.
-
-Onthoud dat idee van een automatische scheidsrechter. Het komt terug in de volgende trend.""",
+Onthoud die automatische scheidsrechter: hij komt terug in de volgende trend.""",
 ["Agent schrijft functie → compiler vergelijkt byte per byte → bewaren of opnieuw",
  "Snowboard Kids: 84 dagen, 4 agents, 4,8% met mens",
  "Werkt omdat de compiler een automatische scheidsrechter is",
@@ -150,17 +200,13 @@ C.append(slide('case-decompdev', 'decomp.dev stopt: decompileren is geen jarenwe
                     'Een race naar **halfwerkende pc-ports**',
                     'De ranglijst werd een **hol cijferspel**. Overzicht en nieuwe projecten: uitgeschakeld'], 'rood', 28), gap=24, align='stretch')
     + p('Decompileren is met AI **bijna triviaal** geworden, mits goede begeleiding en review. Het moeilijke deel is nu niet meer de techniek, maar **kwaliteit, community en recht**.', 32, ROOD),
-"""Wat gebeurt er als iedereen kan wat Snowboard Kids deed? Dat zie je bij decomp.dev.
+"""Wat als iedereen kan wat Snowboard Kids deed? Kijk naar decomp.dev: sinds 2024 de plek voor matching decompilation, met per game een voortgangsbalk. Jaren vrijwilligerswerk, en die stijgende balk was de motivatie.
 
-Links: wat was decomp.dev? Sinds 2024 was het de centrale plek voor matching decompilation, de techniek van Mario 64 en Snowboard Kids. Per game zag je een voortgangsbalk: hoeveel procent van de code was al teruggeschreven. Vroeger was dat jaren werk voor een team van vrijwilligers, en elke procent voortgang kostte echt mensenwerk. Die balk zien stijgen was net de motivatie.
+Midden: begin 2026 kenden modellen de communitytools al, maar vroegen opkuis en speelden soms vals, met code die niemand zo zou schrijven. Nieuwere modellen testen met eigen scripts varianten tot de bytes kloppen, zoeken namen in debuginformatie en zijn sneller en goedkoper.
 
-In het midden: wat veranderde er in 2026? Volgens de beheerder kenden de AI-modellen begin dit jaar de tools van de community al, zonder dat iemand het hen uitlegde. Maar het resultaat vroeg nog veel opkuis, en soms speelden ze vals: code die wel exact dezelfde bytes oplevert, maar die geen enkele ontwikkelaar ooit zo geschreven zou hebben. De nieuwere modellen gaan veel verder. Ze schrijven zelf kleine scripts die veel varianten van de broncode uitproberen tot de bytes kloppen. Ze zoeken namen op in debuginformatie, ze houden lange taken vol zonder te ontsporen, en ze zijn sneller en goedkoper.
+Rechts: het stopt omdat AI zo goed werkt. Forks werden door AI afgemaakt zonder bij te dragen, halfwerkende pc-ports verschenen, en de ranglijst werd een hol cijferspel van verbrande tokens. Overzicht en nieuwe projecten zijn uit, bestaande pagina's blijven.
 
-Rechts: waarom stopt decomp.dev dan? Niet omdat AI slecht werkt, maar omdat het zo goed werkt. Mensen forkten projecten van anderen en lieten AI ze afmaken, zonder bij te dragen aan het origineel. Anderen haastten zich om met een half afgewerkte decompilatie een pc-port uit te brengen die maar half werkt. En de ranglijst werd volgens de beheerder een hol cijferspel: tokens verbranden om een getal te laten stijgen. Daarom zijn het overzicht en het toevoegen van nieuwe projecten uitgeschakeld. De bestaande projectpagina's blijven wel online.
-
-Let op de nuance in de rode zin. De beheerder schrijft niet dat AI het probleem is. Met de juiste begeleiding, menselijke input en code review helpt AI enorm. Decompileren is dus bijna triviaal geworden. Het moeilijke deel is nu niet meer de techniek, maar de kwaliteit, de community, en de vraag wat mag. Dat laatste kennen we al van GTA VI.
-
-En dat brengt ons bij de tweede trend: als je zo makkelijk in de code kan kijken, wat als je het helemaal niet meer nodig hebt?""",
+In rood: met begeleiding, menselijke input en code review helpt AI enorm. Decompileren is bijna triviaal, het moeilijke is kwaliteit, community en wat mag, zoals bij GTA VI. En wat als je niet meer in de code hoeft te kijken?""",
 ["decomp.dev (2024): overzicht van matching-decompilation-projecten, voortgang per game",
  "Vroeger jaren werk; begin 2026 kennen modellen de tools, maar opkuis en valsspelen",
  "Nieuwere modellen: scripts die varianten proberen, lang volhouden, goedkoper",
@@ -171,9 +217,9 @@ En dat brengt ons bij de tweede trend: als je zo makkelijk in de code kan kijken
 
 # ------------ Trend 2: black-box ------------
 C.append(divider('div-blackbox', 'Trend 2', 'Black-box reverse engineering met AI', 'Kan je een programma nabouwen zonder erin te kijken?',
-"""De tweede trend draait alles om. Tot nu toe keken we bijna altijd in het programma. Maar wat als je nooit naar binnen kijkt? Je bekijkt enkel wat het programma doet, en een AI-agent bouwt het dan na.
+"""De tweede trend draait alles om: nooit naar binnen kijken, enkel bekijken wat het programma doet, en een AI-agent bouwt het na.
 
-Dat is geen theorie meer. Eind september 2026 verscheen PhotoCraft: een Photoshop-kloon in Rust, grotendeels geschreven door AI-agents. We bekijken eerst twee begrippen, black-box en clean room. Dan bekijken we PhotoCraft, met een kritische blik. En we eindigen met een ironie over Rust.""",
+Eind september 2026 verscheen PhotoCraft, een Photoshop-kloon in Rust, grotendeels door agents geschreven. Eerst black-box en clean room, dan PhotoCraft kritisch bekeken, en een ironie over Rust.""",
 ["Niet in het programma kijken, enkel gedrag bekijken",
  "Case: PhotoCraft (okt. 2026)",
  "→ White-box of black-box?"]))
@@ -189,17 +235,13 @@ C.append(slide('kb-blackbox', 'White-box of black-box?',
            card('2. Beide uitvoeren', 'Origineel **en** nabouw', size=29),
            card('3. Vergelijken', 'Pixels, tekst, bytes', size=29),
            rood('4. Verschil?', 'Een bug in de nabouw', size=29)),
-"""Er zijn twee manieren om een programma te onderzoeken.
+"""In de tabel twee manieren. White-box: in de code kijken, zoals bij Diablo, Mario 64 en Snowboard Kids. Black-box is een drankautomaat: munt erin, blikje eruit, de binnenkant zie je niet. Je leert wat, niet hoe, zoals Ruffle, Wine en PhotoCraft.
 
-Tot nu toe deden we vooral white-box: je kijkt in de code zelf, en zo leer je hoe het werkt. Diablo, Mario 64 en Snowboard Kids waren allemaal white-box.
+Laatste rij: decompileren mag in Europa enkel strikt, maar een programma dat je rechtmatig gebruikt observeren en testen mag altijd, en geen licentie verbiedt dat. Daarom kiezen nabouwprojecten black-box.
 
-Black-box is het omgekeerde. Je kijkt nooit naar binnen. Je geeft het programma invoer en kijkt wat eruit komt. Zo leer je wat het doet, maar niet hoe. Ruffle en Wine werken zo, en PhotoCraft ook.
+Onderaan het kernidee: het origineel is de scheidsrechter, het oracle. Dezelfde invoer in origineel en nabouw, pixels, tekst of bytes vergelijken, en elk verschil is een bug. Zo deed Ruffle het, bij Snowboard Kids was het de compiler. Een unit test, maar het origineel geeft het verwachte resultaat.
 
-Juridisch is het verschil groot. Decompileren mag in Europa enkel onder strikte voorwaarden. Maar een programma dat je rechtmatig gebruikt observeren en testen, dat mag altijd, en geen licentie kan dat verbieden. Daarom kiezen nabouwprojecten bijna altijd voor black-box.
-
-Onderaan staat het belangrijkste idee: het origineel is de scheidsrechter. In het Engels heet dat een oracle. Je maakt een invoer, je voert die uit in het origineel en in je nabouw, en je vergelijkt de uitvoer. Is er een verschil, dan heb je een bug in je nabouw gevonden. Dat deed Ruffle met Flash. En bij Snowboard Kids speelde de compiler die rol.
-
-En hier komt AI binnen. Die lus is saai en eindeloos, en je kan ze automatisch controleren. Dat is precies het soort werk waar agents goed in zijn.""",
+Die lus is saai, eindeloos en automatisch te controleren: ideaal voor agents.""",
 ["White-box: in de code → hoe; black-box: enkel gedrag → wat",
  "EU: decompileren strikt; observeren en testen mag altijd",
  "Oracle: origineel en nabouw dezelfde invoer geven en vergelijken",
@@ -216,19 +258,11 @@ C.append(slide('kb-cleanroom', 'Clean room: twee teams en een muur',
     + row(rood('1. Het geheugen', 'Zat de originele code in de **trainingsdata** van het model?', size=29),
           rood('2. De muur', 'Wie controleert dat een agent zich aan de regels hield? Een **verklaring** is geen bewijs.', size=29),
           rood('3. De grens', 'Is een bestand in de **installatiemap** lezen nog observeren?', size=29), gap=24, align='stretch'),
-"""Black-box zegt hoe je kijkt. Clean room zegt hoe je een team organiseert, zodat je achteraf kan bewijzen dat je niets gekopieerd hebt.
+"""Clean room organiseert een team zodat je kan bewijzen dat je niets kopieerde. Bovenaan: team A beschrijft het gedrag van het origineel zonder code. De muur, vaak een jurist, houdt code en namen tegen. Team B zag het origineel nooit en bouwt met die beschrijving.
 
-Bovenaan zie je twee teams met een muur ertussen. Team A bestudeert het origineel en schrijft een beschrijving van het gedrag, zonder code. In het midden controleert iemand, vaak een jurist, dat er geen code of namen doorsijpelen. En team B heeft het origineel nooit gezien. Het bouwt enkel met die beschrijving.
+Auteursrecht beschermt code, niet het idee: een detective die een moord oplost is van niemand, de tekst van het boek wel. In 1984 bouwde Phoenix zo een BIOS zoals die van IBM: de start van IBM-compatibele pc's.
 
-Waarom al die moeite? Auteursrecht beschermt de code, niet het idee. Wordt team B beschuldigd van kopiëren, dan kan het aantonen dat het de code nooit gezien heeft. In 1984 bouwde het bedrijf Phoenix op die manier een BIOS die werkte zoals die van IBM. Dat maakte de IBM-compatibele pc's mogelijk, de voorouders van je laptop.
-
-En wat als de twee teams AI-agents zijn? Dan komen er drie nieuwe vragen bij. Die vragen zijn examenstof.
-
-Eén: het geheugen. Een taalmodel is getraind op een groot deel van het internet. Zat daar de originele code in, of gelekte code? Dan was team B nooit echt schoon.
-
-Twee: de muur. Bij mensen zijn er aparte kantoren en getuigen. Maar wie controleert dat een agent zich aan de regels gehouden heeft? Dat een project zegt dat het clean room werkt, bewijst niets.
-
-Drie: de grens. Een venster bekijken is observeren. Maar een bestand openen in de installatiemap van het programma? Dan wordt de grens tussen black-box en white-box vaag.
+Met AI-agents komen drie vragen, in rood, en die zijn examenstof. Geheugen: zat originele of gelekte code in de trainingsdata, dan was team B nooit schoon. De muur: wie controleert de agent? Clean room claimen bewijst niets. De grens: een venster bekijken is observeren, de installatiemap openen niet meer zo duidelijk.
 
 Laten we kijken hoe PhotoCraft daarmee omgaat.""",
 ["Team A beschrijft gedrag zonder code → muur → Team B bouwt, zag origineel nooit",
@@ -246,15 +280,13 @@ C.append(slide('case-photocraft', 'PhotoCraft: Photoshop nagebouwd door agents',
           groot_getal('~45%', 'klaar voor **echt werk**, volgens hun eigen meting', size=100), gap=48)
     + p('Gratis en open source. De makers noemen het zelf **early alpha**.', 32)
     + p('Eric S. Raymond: "**The end of software secrecy** is almost upon us."', 32, ROOD),
-"""Dan de case. Op 30 september 2026 verscheen de eerste commit van PhotoCraft: Photoshop, herbouwd in pure Rust, en volgens de makers met een clean room. Achter het project zit Brandon Thomas van ArtCraft. Binnen enkele weken volgden klonen van zes andere Adobe-programma's, zoals Illustrator en Premiere. De samenvatting van de maker ging viraal: software is over.
+"""Op 30 september 2026 kwam de eerste commit van PhotoCraft: Photoshop in pure Rust, volgens de makers clean room, door Brandon Thomas van ArtCraft. In oktober 2026 volgden klonen van zes andere Adobe-programma's, zoals Illustrator en Premiere, en zijn samenvatting ging viraal: software is over.
 
-Hoe deden ze dat? Volgens het project met ongeveer acht AI-agents tegelijk. Vandaag, 5 december, heeft het 83.000 sterren op GitHub, meer dan 20.000 commits en meer dan 650 bijdragers. En dat in twee maanden.
+Ongeveer acht agents tegelijk. Op 5 december 2026: 83.000 sterren, meer dan 20.000 commits, meer dan 650 bijdragers, in twee maanden. Eerlijk: volgens eigen meting ongeveer 45% klaar voor dagelijks professioneel werk, gratis, open source, early alpha.
 
-Hoe goed is het? De makers zijn eerlijk. Volgens hun eigen meting is het voor ongeveer 45 procent klaar voor dagelijks professioneel werk. Ze noemen het zelf early alpha.
+In het rood Eric Raymond, grondlegger van open source: the end of software secrecy is almost upon us. Kan een agent alles nabouwen door te kijken, dan blijft volgens hem enkel software op een server geheim.
 
-Onderaan een reactie van Eric Raymond, een van de grondleggers van de open-sourcebeweging. Raymond tweette: het einde van softwaregeheimhouding is nabij. De redenering: als agents elk programma kunnen nabouwen door enkel te kijken wat het doet, wat blijft er dan nog geheim? Volgens Raymond enkel software die op een server draait.
-
-De vraag voor de volgende slide: hoe organiseer je een clean room met agents? En is het wel echt clean room?""",
+Volgende slide: hoe organiseer je een clean room met agents, en is het echt clean room?""",
 ["30/09/2026; zeven Adobe-klonen; 'Software is over' (Brandon Thomas)",
  "~8 agents tegelijk (projectclaim); 83k sterren, 650+ bijdragers in 2 maanden",
  "Eigen meting: ~45% klaar voor echt werk; early alpha",
@@ -276,17 +308,13 @@ C.append(slide('case-photocraft-muur', 'De muur van PhotoCraft, en de barsten er
           rood('Maar: hun eigen documenten', 'Om hun voortgang te meten, lazen ze bestanden uit de **installatie** van Photoshop. De Observer mag dat net niet.', size=29),
           rood('En de buitenwereld', 'Geen bewijs dat de regels geschonden zijn, maar ook **niet gedocumenteerd** dat ze gevolgd zijn.', size=29), gap=24, align='stretch')
     + p('Hun eigen regel: "A statement that code is clean-room is **not evidence**."', 33, ROOD),
-"""Hoe organiseert PhotoCraft die clean room? Met twee soorten agents. En één agent mag nooit beide rollen hebben.
+"""Twee soorten agents, en nooit één agent in beide rollen. Links de Observer: bedient Photoshop en beschrijft enkel het venster, nooit de installatiemap. Rechts de Implementer: bouwt met die beschrijving en publieke documentatie, zonder Photoshop en zonder onthouden modelkennis erover.
 
-Links de Observer. Die bedient Photoshop en schrijft enkel een beschrijving van wat er gebeurt. De Observer kijkt alleen naar het venster en leest niets uit de installatiemap. Rechts de Implementer. Die schrijft de code, maar mag Photoshop niet gebruiken. De Implementer werkt met de beschrijving en met publieke documentatie. En, als antwoord op de eerste vraag van daarnet: die agent mag geen onthouden kennis van het model gebruiken over hoe Photoshop vanbinnen werkt.
+Linksonder het slimste stuk: een PSD bevat de lagen én het eindbeeld van Photoshop, dus elke PSD is een gratis test, het oracle. Op hun testbestanden klopt het voor 145 van de 258.
 
-Linksonder het slimste stuk: de scheidsrechter. Een PSD-bestand bevat naast de lagen ook het eindbeeld, zoals Photoshop het zelf berekend heeft. Elke PSD is dus een gratis test. Je laat PhotoCraft de lagen samenstellen en vergelijkt het resultaat met het beeld van Photoshop. Op hun testbestanden klopt dat voor 145 van de 258.
+De barsten, onderaan midden: om voortgang te meten lazen ze installatiebestanden, zoals de sneltoetsenlijst, naar eigen zeggen enkel daarvoor. Net wat de Observer niet mag. Rechtsonder IQ Source: scheiding niet gedocumenteerd, maar ook geen bewijs van schending.
 
-Maar dan de barsten. Uit hun eigen documenten blijkt dat ze, om hun voortgang te meten, bestanden uit de installatie van Photoshop gelezen hebben, zoals de lijst met sneltoetsen. Ze zeggen erbij dat dat enkel diende om te meten. Maar dat is net wat de Observer niet mag. Dat is de derde vraag: waar stopt observeren?
-
-En wat zegt de buitenwereld? Een adviesbureau zocht het uit en schreef het eerlijkst: ik vond de scheiding niet gedocumenteerd, maar ook geen bewijs dat ze geschonden werd.
-
-Hun eigen regel vat het mooi samen: zeggen dat code clean room is, is geen bewijs. Clean room is een proces dat je moet kunnen aantonen, geen badge in een README.""",
+Hun eigen regel in rood: a statement that code is clean-room is not evidence. Clean room toon je aan, het is geen badge in een README. En waarom allemaal in Rust?""",
 ["Observer: bedient Photoshop, enkel beschrijving, niets uit installatie",
  "Implementer: geen Photoshop, publieke docs, geen onthouden kennis",
  "Oracle: PSD bevat Photoshops eigen beeld → 145/258",
@@ -303,15 +331,13 @@ C.append(slide('case-rust-ironie', 'De ironie van "alles herschrijven in Rust"',
             card('Bun: van Zig naar Rust, door Claude', 'Mei 2026, ± 1 miljoen regels. Kritiek: oude **tests aangepast** zodat ze slagen.', size=30),
             card('Ubuntu 25.10', 'Het nieuwe Rust-commando `date` had een fout. Gevolg: **automatische updates** werkten niet meer.', size=30),
             rood('De les', 'Een rewrite is black-box reverse engineering van je **eigen** oude versie. De tests zijn je scheidsrechter. Pas je ze aan, dan gooi je je **oracle** weg.', size=30)), gap=40),
-"""Even iets luchtigers, maar wel met een les.
+"""Iets luchtigers, met een les. Links een tweet: Go herschreven in Rust, 0% sneller, 100% meer Rust. Satire, maar er gingen wel meer dan 7 miljard tokens naartoe. Ruffle en PhotoCraft klonen gereverse-engineerde software in de taal die zelf het moeilijkst te reverse engineeren is.
 
-Links zie je een tweet die rondging: Go herschreven in Rust. Nul procent sneller, honderd procent meer Rust. Het is satire, maar volgens de tweet gingen er wel echt meer dan zeven miljard tokens naartoe.
+Twee rewrites uit deel één, met hun keerzijde. In mei 2026 zette Claude de JavaScript-runtime Bun om van Zig naar Rust, ongeveer een miljoen regels, maar oude tests werden aangepast tot ze slaagden. Ubuntu 25.10 kreeg Rust-commando's, en een fout in date brak de automatische updates. Geheugenveilig is niet correct.
 
-Waarom is dat grappig? Kijk eens terug naar deze les. Ruffle: Rust. PhotoCraft: Rust. De klonen van software die gereverse-engineerd werd, zijn geschreven in de taal die, zoals we in deel drie zagen, zelf het moeilijkst te reverse engineeren is.
+In rood: elke rewrite is black-box reverse engineering van je eigen oude versie, rare kantjes inbegrepen. Je tests zijn je scheidsrechter, en wie ze aanpast tot alles slaagt, gooit zijn oracle weg.
 
-Rechts twee echte verhalen. Bun, de JavaScript-runtime, werd in mei 2026 door Claude omgezet van Zig naar Rust: ongeveer een miljoen regels code. De kritiek: sommige oude tests werden aangepast tot de nieuwe versie ze haalde. En Ubuntu verving in versie 25.10 klassieke commando's door Rust-versies. Het nieuwe date-commando had een fout, waardoor automatische updates niet meer werkten. Geheugenveilig is dus niet hetzelfde als correct.
-
-De les past perfect bij deze trend. Elke rewrite is black-box reverse engineering van je eigen oude versie. Je moet al het gedrag nabouwen, ook de rare kantjes waar iemand op rekent. Je tests zijn je scheidsrechter. Pas je ze aan tot de nieuwe versie slaagt, dan gooi je je oracle weg, en heb je geen bewijs meer dat de nieuwe versie hetzelfde doet.""",
+Blijft nog één vraag: wat mag er eigenlijk?""",
 ["Tweet: 'Go rewritten in Rust. 0% faster. 100% more Rust.' (satire)",
  "Ironie: klonen in Rust, en Rust is zelf het moeilijkst te reversen",
  "Bun Zig → Rust door Claude (05/2026): tests aangepast",

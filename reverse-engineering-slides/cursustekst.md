@@ -9,13 +9,13 @@ Academiejaar 2026–2027 · stand van zaken: 5 december 2026
 
 Na deze les kan je:
 
-1. uitleggen wat Rust belooft, wat ownership, borrowing, `Option` en `Result` zijn, en wat de compiler en `strip` met je code doen;
+1. uitleggen wat Rust belooft, wat ownership, borrowing, `Option` en `Result` zijn, Rust vergelijken met C/C++ en talen met een garbage collector, vier redenen geven waarom bestaande software naar Rust herschreven wordt, en uitleggen wat de compiler en `strip` met je code doen;
 2. zeggen wat reverse engineering is, waarvoor het nuttig is en waarvoor het misbruikt wordt;
 3. disassembler en decompiler, statische en dynamische analyse onderscheiden (met een use case en een blinde vlek van elk), uitleggen wanneer versleutelen helpt en wanneer niet, en de aanpak in vier stappen beschrijven;
 4. uitleggen waarom compileren informatie weggooit, talen op de ladder plaatsen, en zeggen waarom gestripte Rust zo moeilijk is;
 5. met een threat model beschermingstechnieken beoordelen (ook anti-debugging), uitleggen waarom bescherming nooit volledig lukt, en zeggen wat je in de praktijk doet, ook voor een webapp, een mobiele app en een API;
 6. het juiste soort gereedschap kiezen voor een bestand;
-7. beoordelen hoe goed AI-agents reverse engineeren, uitleggen waarom patches lekken verraden, uitleggen wat REA doet, en waarom controleerbaar niet hetzelfde is als juist;
+7. beoordelen hoe goed AI-agents reverse engineeren, uitleggen waarom patches lekken verraden, uitleggen wat post-quantum cryptografie is en waarom de overstap nu dringend is, uitleggen wat REA doet, en waarom controleerbaar niet hetzelfde is als juist;
 8. white-box en black-box, het oracle en clean room uitleggen, de drie nieuwe vragen bij een clean room met agents benoemen, en de Europese regels samenvatten.
 
 **Voorkennis.** Je kan programmeren in minstens één taal. Voorkennis van Rust, C, assembly of reverse-engineeringtools is niet nodig: de les blijft bij ideeën en verhalen.
@@ -25,7 +25,7 @@ Na deze les kan je:
 | Deel | Onderwerp | Richttijd | Kernvraag |
 |---|---|---|---|
 | | Intro en het lopende voorbeeld | 5 min | Kan iemand met enkel de app een geheime code vinden? |
-| 1 | De basis van Rust | 14 min | Wat belooft Rust, en wat doet de compiler ermee? |
+| 1 | De basis van Rust, en waarom iedereen ernaar herschrijft | 20 min | Wat belooft Rust, en wat doet de compiler ermee? |
 | 2 | Wat is reverse engineering? | 18 min | Hoe ga je van een programma naar begrip, en waarom zou je? |
 | 3 | Waarom is het moeilijk? | 12 min | Wat gaat er verloren, en waarom is de ene taal opener dan de andere? |
 | 4 | Kan je je software beschermen? | 15 min | Wat helpt, tegen wie, en waarom nooit volledig? |
@@ -33,11 +33,11 @@ Na deze les kan je:
 | | Praktijk: GTA VI, een console-exclusive op pc? | 8 min | Wat gebeurt er als een console eigenlijk een pc is? |
 | 5 | Het gereedschap | 9 min | Welke tool voor welk bestand? |
 | | Praktijk: Adobe-software die blijft leven | 6 min | Hoe herbouw je een programma dat zijn maker heeft opgegeven? |
-| | Trend 1: AI-agents als reverse engineers | 13 min | Hoe goed zijn ze echt? |
+| | Trend 1: AI-agents als reverse engineers | 18 min | Hoe goed zijn ze echt? |
 | | Trend 2: black-box reverse engineering met AI | 12 min | Kan je een programma nabouwen zonder erin te kijken? |
 | | Recht, begrippen en conclusie | 12 min | Wat mag, en wat neem je mee? |
 
-Samen ongeveer 135 minuten, vragen inbegrepen. Is de tijd krap, dan kan je de praktijkblokken over GTA VI en Adobe inkorten zonder dat het verhaal breekt.
+Samen ongeveer 145 minuten, vragen inbegrepen. Is de tijd krap, dan kan je de praktijkblokken over GTA VI en Adobe inkorten zonder dat het verhaal breekt.
 
 ### Het lopende voorbeeld
 
@@ -76,7 +76,7 @@ De rode draad: **compileren gooit informatie weg, maar nooit het gedrag**. Wie g
 
 ## Deel 1: De basis van Rust
 
-Waarom Rust? Rust is een van de populairste nieuwe talen voor systeemsoftware: Windows, Linux, Android en browsers gebruiken het. En gecompileerde Rust is een van de moeilijkste dingen om terug te lezen. Als je begrijpt waarom, begrijp je reverse engineering.
+Waarom Rust? Rust is een van de populairste nieuwe talen voor systeemsoftware: Windows, Linux, Android en browsers gebruiken het. Veel bedrijven herschrijven nu zelfs bestaande software naar Rust. En gecompileerde Rust is een van de moeilijkste dingen om terug te lezen. Als je begrijpt waarom, begrijp je reverse engineering.
 
 ### Wat is Rust?
 
@@ -151,6 +151,37 @@ fn main() {
 ```
 
 Het zesde element van een lijst met twee elementen geeft `None`; delen door nul geeft `Err`. Met `match` behandel je elk geval, en de compiler controleert dat je er geen vergeet. De beruchte null pointer exception uit Java bestaat zo niet. Ook deze types verdwijnen bij het compileren: wat overblijft, zijn getallen in het geheugen die je zelf moet herkennen.
+
+### Waarom Rust? Vergeleken met andere talen
+
+Rust is de enige gangbare taal die **zo snel is als C** én **geheugenveilig**. Dat zie je als je de talen naast elkaar zet:
+
+| Taal | Geheugenveilig? | Zonder garbage collector? | Typisch gebruikt voor |
+|---|---|---|---|
+| C / C++ | **nee** | ja | Besturingssystemen, browsers, games, embedded |
+| Zig | veiliger dan C, maar **nee** | ja | Bun (tot 2026), de terminal Ghostty |
+| Go | ja | **nee** | Cloud: Docker, Kubernetes |
+| Java / C# | ja | **nee**, plus een runtime | Servers, Android-apps, bedrijfssoftware |
+| **Rust** | **ja** | **ja** | Waar C en C++ zaten: kernels, browsers, tools |
+
+Een garbage collector en een runtime zijn prima op een server, maar niet in een kernel of een stuurprogramma. Daar konden tot nu toe enkel C en C++ komen, en daar komt Rust nu ook.
+
+Drie andere eigenschappen maken Rust aantrekkelijk. **Geen data races**: twee threads die tegelijk hetzelfde geheugen aanpassen, dat compileert niet, door dezelfde regel als bij borrowing (veel lezers of één schrijver). **Rust praat met C**: Rust roept C-code op, en omgekeerd, zodat je een programma stuk per stuk kan vervangen. En **Cargo**: één tool om te bouwen, te testen en bibliotheken te gebruiken. Daar staat een prijs tegenover: Rust heeft een **steile leercurve**, want de compiler weigert veel programma's die in een andere taal zouden werken, en compileren duurt lang.
+
+### Waarom herschrijft iedereen naar Rust?
+
+Vier redenen komen samen.
+
+1. **Veiligheid.** Microsoft (2019) en het Chrome-team (2020) kwamen tot hetzelfde cijfer: ongeveer **70%** van de ernstige beveiligingslekken zijn geheugenfouten, zoals use-after-free of buiten een lijst schrijven. In Rust compileert zo'n lek niet.
+2. **De overheid duwt.** Het Amerikaanse cyberagentschap CISA en de FBI vroegen makers van kritieke software in C of C++ om tegen **1 januari 2026** een plan te publiceren om geheugenfouten af te bouwen (*Product Security Bad Practices*). Het is niet bindend, maar wel een duidelijk signaal.
+3. **Het kan stap voor stap.** Omdat Rust met C praat, vervang je één module en laat je de rest staan. Google merkte dat lekken vooral in **nieuwe** code zitten: oude code die al jaren draait, is grotendeels uitgekuist. Android schreef daarom nieuwe code in Rust en liet de oude staan. Het aandeel geheugenfouten in de lekken daalde van **76%** in 2019 naar **minder dan 20%** in 2025.
+4. **AI maakt het goedkoop.** Een onderzoeksproject bij Microsoft mikt op "1 engineer, 1 month, 1 million lines": één ontwikkelaar die met AI-agents een miljoen regels omzet in een maand. Dat is een doel, geen resultaat, en Microsoft verduidelijkte dat Windows niet herschreven wordt. Bun werd in 2026 wel echt met Claude van Zig naar Rust omgezet (zie Trend 2).
+
+**Maar:** geheugenveilig is niet hetzelfde als correct. Een rewrite moet al het gedrag van de oude versie behouden, ook de rare kantjes waar iemand op rekent. Controleren of dat lukt, is eigenlijk reverse engineering van je eigen software.
+
+> **Case: wie herschrijft er al?** Firefox kreeg in 2017 een CSS-engine in Rust (Stylo). Android schrijft sinds 2021 nieuwe systeemcode in Rust. Linux 6.1 bevatte eind 2022 de eerste Rust-code in de kernel, en in december 2025 besloten de kernelontwikkelaars dat Rust "niet langer experimenteel" is. Windows kreeg in 2023 een deel van de kernel (GDI) in Rust. Ubuntu 25.10 verving `sudo` en basiscommando's door Rust-versies. Google meet dat Rust-code in Android per regel ongeveer **1000 keer minder** geheugenlekken bevat dan C en C++, en dat Rust-wijzigingen 4 keer minder vaak teruggedraaid worden. Maar het is niet altijd Rust: het TypeScript-team zette zijn compiler in 2025 over naar **Go**, omdat de bestaande code beter op Go leek en een garbage collector voor een compiler geen probleem is. Resultaat: ongeveer 10 keer sneller. Kies de taal die bij het probleem past.
+
+Voor deze les telt vooral dit: een rewrite naar Rust levert machinecode op. Een programma dat vroeger in Java of C# geschreven was, wordt zo veel moeilijker om terug te lezen. Waarom precies, zie je in deel 3.
 
 ### Wat doet de compiler met je code?
 
@@ -570,6 +601,18 @@ De les: **begrijpen lukt veel vaker dan correct doen**. Een agent geeft een plau
 
 Een update die een lek repareert, is ook een aanwijzing. Een aanvaller vergelijkt de oude en de nieuwe versie (**patch diffing**, bijvoorbeeld met BinDiff) en ziet welke functies veranderd zijn. Vaak is dat één nieuwe controle, en die wijst precies aan waar het lek zat. Iedereen die nog niet geüpdatet heeft, is vanaf dan een doelwit. Vroeger vroeg dat een ervaren analist, en toch bestond al lang het gezegde *Patch Tuesday, Exploit Wednesday*. Nu doen agents het: in CyberBinGym (2026) vond de beste agent het lek in 88% van de echte patches, en bouwde in 20% een werkende aanval. **Als gebruiker: update snel. Als ontwikkelaar: zorg dat je updates snel en automatisch bij je gebruikers komen.**
 
+### Post-quantum: vandaag versleuteld, morgen gelezen
+
+Bijna alle versleutelde verbindingen gebruiken **RSA** of **elliptische curves** om sleutels uit te wisselen en handtekeningen te zetten. Een grote **quantumcomputer** kan die wiskunde breken. Zo'n computer bestaat, voor zover bekend, nog niet. Toch is het nu al een probleem, door **harvest now, decrypt later**: een aanvaller slaat vandaag versleuteld verkeer op en leest het later. Medische gegevens of staatsgeheimen moeten over tien jaar nog geheim zijn. Symmetrische encryptie zoals AES-256 blijft wel veilig.
+
+De oplossing heet **post-quantum cryptografie**. NIST publiceerde in 2024 nieuwe standaarden: **ML-KEM** (FIPS 203) om sleutels uit te wisselen en **ML-DSA** (FIPS 204) voor handtekeningen. In TLS gebruikt men ze **hybride**: de klassieke methode (X25519) en ML-KEM samen. Breekt er één, dan houdt de andere stand. Chrome, Cloudflare en rustls doen dat al standaard.
+
+Op **2 december 2026** vroeg de Amerikaanse NSA om de overstap **onmiddellijk** te versnellen. De aanleiding: grote AI-bedrijven hadden de overheid ingelicht over "ontdekkingen" die "sommige cryptografie" raken. Welke, werd niet gezegd. Volgens een gezamenlijke verklaring van NSA, CISA en het Witte Huis vormen die ontdekkingen "geen onmiddellijke en wijdverspreide dreiging", en experts lezen het nieuws heel verschillend. Europa had al een plan: elke lidstaat begint tegen eind 2026, kritieke infrastructuur moet tegen eind 2030 over zijn.
+
+De les is **crypto-agility**: weet welke cryptografie je software gebruikt, en zorg dat je ze met een gewone update kan vervangen. Net als bij patches is wie snel kan updaten in het voordeel.
+
+> **Case: Rust en post-quantum.** rustls kiest sinds mei 2025 standaard voor post-quantum sleuteluitwisseling, cargo sinds versie 1.89 (augustus 2025, behalve op Windows). Na het NSA-advies verscheen op 3 december rustls 0.23.48, die altijd post-quantum kiest als de andere kant het ondersteunt, en op 4 december volgde crates.io. Maar er was een valkuil: veel crates zetten `default-features = false`, waardoor de feature `prefer-post-quantum` stil wegviel. En de populaire crate `ring` ondersteunt geen post-quantum; de Rust Foundation raadt aan over te stappen. Of je geraakt bent, zie je in je eigen project met `cargo tree -i ring`. Heb je enkel een binary, dan helpt wat je in deel 3 zag: Rust verraadt de namen en versies van zijn crates, dus `strings app | grep -o 'ring-0\.[0-9.]*'` vindt ze terug. Wat een aanvaller helpt om je programma te begrijpen, helpt jou ook om het te controleren.
+
 ### REA: gereedschap voor agents
 
 **REA** (*Reverse Engineer Anything*) is een open-sourceproject (MIT) uit april 2026 dat reverse-engineeringtools beschikbaar maakt voor AI-agents. Zo werkt het:
@@ -726,6 +769,9 @@ Deze begrippen moet je kunnen uitleggen, met een voorbeeld uit de les. Let voora
 | **White-box / black-box** | In de code kijken / enkel het gedrag bekijken | Diablo en Mario 64 / Ruffle, Wine en PhotoCraft |
 | **Oracle** | Het origineel als scheidsrechter: zelfde invoer, uitvoer vergelijken | Flash Player bij Ruffle, de PSD bij PhotoCraft |
 | **Clean room** | Team A beschrijft het gedrag, team B bouwt zonder het origineel ooit te zien | Phoenix en de IBM-BIOS (1984); Observer en Implementer bij PhotoCraft |
+| **Geheugenveilig** | Geheugenfouten zoals use-after-free kunnen niet voorkomen; Rust doet dat zonder garbage collector | 70% van de ernstige lekken bij Microsoft en Chrome zijn geheugenfouten |
+| **Harvest now, decrypt later** | Nu versleuteld verkeer opslaan, later ontcijferen met een quantumcomputer | Daarom stap je nu al over op post-quantum (ML-KEM, hybride in TLS) |
+| **Crypto-agility** | Weten welke cryptografie je gebruikt, en ze met een update kunnen vervangen | Het NSA-advies van 02/12/2026; `ring` zonder post-quantum |
 | **Source map** | Koppelt geminificeerde code terug aan je originele bestanden | Een source map online zet je originele broncode in de DevTools |
 | **Patch diffing** | Oude en nieuwe versie vergelijken om het gerepareerde lek te vinden | Patch Tuesday, Exploit Wednesday; CyberBinGym |
 | **Anti-debugging** | De app controleert of iemand meekijkt; zelf ook code, dus te omzeilen | `IsDebuggerPresent`, root-detectie in bankapps |
@@ -755,6 +801,12 @@ En onthoud bij elke bewering, van een tool, van een agent, van een GitHub-projec
 - *The Rust Programming Language*: doc.rust-lang.org/book
 - Cargo Book, *Profiles*: doc.rust-lang.org/cargo/reference/profiles.html
 - Microsoft Security Blog, *Unveiling RIFT: Enhancing Rust malware analysis through pattern matching* (27/06/2025)
+- Microsoft Security Response Center, *A proactive approach to more secure code* (16/07/2019); The Chromium Projects, *Memory safety*
+- CISA en FBI, *Product Security Bad Practices*, versie 2 (01/2025)
+- Google Security Blog, *Eliminating Memory Safety Vulnerabilities at the Source* (25/09/2024) en *Rust in Android: move fast and fix things* (13/11/2025)
+- LWN, *The end of the kernel Rust experiment* (12/2025); M. Ojeda, patch *rust: conclude the Rust experiment* (13/12/2025)
+- The Register, over het Rust-onderzoek van Galen Hunt bij Microsoft (24/12/2025)
+- Microsoft TypeScript Blog, *A 10x Faster TypeScript* (11/03/2025)
 
 **Wat is reverse engineering, en waarom nuttig**
 - NCSC (2017), over WannaCry
@@ -767,6 +819,10 @@ En onthoud bij elke bewering, van een tool, van een agent, van een GitHub-projec
 **AI en reverse engineering**
 - S. Doria e.a., *Humans vs. Machines: A Comparison With AI Agents in Software Reverse Engineering*, arXiv 2610.14960 (10/2026)
 - L. A. Wijayadi e.a., *CyberBinGym: Can AI Agents Turn Binary Patches into Real Exploits?*, arXiv 2611.10723 (11/2026)
+- NSA, *Immediate Actions to Push Toward Post-Quantum* (02/12/2026), en gezamenlijke verklaring NSA, CISA en ONCD, via Breaking Defense en The Quantum Insider (02/12/2026)
+- NIST, FIPS 203 (ML-KEM) en FIPS 204 (ML-DSA) (13/08/2024)
+- Europese Commissie, *A Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography* (06/2025)
+- A. Harvey en W. Pearce, Rust Foundation, *Rust, Post-Quantum Cryptography, and You* (04/12/2026, bijgewerkt 05/12/2026)
 
 **REA**
 - github.com/morluto/rea: README en `docs/`, onder meer over Evidence (v7.0.0, 30/11/2026); rea.tools

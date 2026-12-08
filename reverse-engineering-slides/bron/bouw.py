@@ -63,7 +63,7 @@ open(os.path.join(ROOT, 'presentatie', 'kort.md'), 'w', encoding='utf-8').write(
 woorden = 0
 m = ['# Begeleidende tekst bij de slides: reverse engineering', '',
      '**Software Trends (AP Hogeschool, Toegepaste Informatica)** · stand van zaken: december 2026', '',
-     'Deze tekst staat per slide uitgeschreven als spreektekst. Dezelfde tekst staat in de sprekersnotities van het slide-deck (`presentatie/presentatie.html`, druk op N).', '',
+     'Deze tekst staat per slide uitgeschreven als spreektekst: een ingekorte versie van de ingesproken video (de volledige tekst staat in `ingesproken/script.md`). Dezelfde tekst staat in de sprekersnotities van het slide-deck (`presentatie/presentatie.html`, druk op N).', '',
      'Per slide staan eerst de slidetitel en daaronder de spreektekst. Slides met *Kernbegrip* zijn examenstof; de andere slides zijn trendslides met context.', '', '---', '']
 delen = {start: titel for titel, start in secties.values()}
 for i, s in enumerate(ALLE, 1):
